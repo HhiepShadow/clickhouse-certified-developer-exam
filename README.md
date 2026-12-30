@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # ClickHouse Certified Developer — Study & Lab Workspace
 
 A hands-on workspace for learning **ClickHouse** and preparing for the **ClickHouse Certified
@@ -9,19 +8,19 @@ end-to-end labs, exam-style practice banks, and ready-to-run client scripts.
 
 ## 1. What's in this repository
 
-| Area | Path | Description |
-| --- | --- | --- |
-| Study guide | [`docs/`](docs/README.md) | Complete knowledge base: orientation → engines → querying → ingestion → internals → ops → security → advanced |
-| Labs | [`docs/labs/`](docs/labs/README.md) | 8 runnable end-to-end labs (connect, load CSV, tuning, MVs, dictionaries, TTL, perf) |
-| Exam prep | [`docs/exam/`](docs/exam/README.md) | Blueprint, 14-day / 7-day study plan, cheatsheet, per-domain practice questions |
-| Resources | [`docs/resources/`](docs/resources/README.md) | Glossary and reference links |
-| Lessons | [`lessons/`](lessons/) | Step-by-step fundamentals lessons (bilingual, Vietnamese-friendly) |
-| Local server | [`docker-compose.yaml`](docker-compose.yaml) | ClickHouse server (Docker) with backups + Prometheus metrics |
-| Server config | [`config/lab.xml`](config/lab.xml) | Enables local backup disk and Prometheus metrics endpoint |
-| Client script | [`lab_clickhouse_connect.py`](lab_clickhouse_connect.py) | Minimal `clickhouse_connect` smoke test against ClickHouse Cloud |
-| SQL snippets | [`SQL/`](SQL/) | Sample queries against the dataset |
-| Sample data | [`don_hang.csv`](don_hang.csv) | 2,000-row Vietnamese F&B orders dataset (used by all labs) |
-| Roadmap | [`images/0-roadmap.png`](images/0-roadmap.png) | Visual learning roadmap |
+| Area          | Path                                                      | Description                                                                                                          |
+| ------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Study guide   | [`docs/`](docs/README.md)                                | Complete knowledge base: orientation → engines → querying → ingestion → internals → ops → security → advanced |
+| Labs          | [`docs/labs/`](docs/labs/README.md)                      | 8 runnable end-to-end labs (connect, load CSV, tuning, MVs, dictionaries, TTL, perf)                                 |
+| Exam prep     | [`docs/exam/`](docs/exam/README.md)                      | Blueprint, 14-day / 7-day study plan, cheatsheet, per-domain practice questions                                      |
+| Resources     | [`docs/resources/`](docs/resources/README.md)            | Glossary and reference links                                                                                         |
+| Lessons       | [`lessons/`](lessons/)                                   | Step-by-step fundamentals lessons (bilingual, Vietnamese-friendly)                                                   |
+| Local server  | [`docker-compose.yaml`](docker-compose.yaml)             | ClickHouse server (Docker) with backups + Prometheus metrics                                                         |
+| Server config | [`config/lab.xml`](config/lab.xml)                       | Enables local backup disk and Prometheus metrics endpoint                                                            |
+| Client script | [`lab_clickhouse_connect.py`](lab_clickhouse_connect.py) | Minimal `clickhouse_connect` smoke test against ClickHouse Cloud                                                   |
+| SQL snippets  | [`SQL/`](SQL/)                                           | Sample queries against the dataset                                                                                   |
+| Sample data   | [`don_hang.csv`](don_hang.csv)                           | 2,000-row Vietnamese F&B orders dataset (used by all labs)                                                           |
+| Roadmap       | [`images/0-roadmap.png`](images/0-roadmap.png)           | Visual learning roadmap                                                                                              |
 
 ---
 
@@ -77,11 +76,11 @@ docker exec -it clickhouser clickhouse-client --password "$CLICKHOUSE_PASSWORD" 
 
 Exposed ports:
 
-| Port | Purpose |
-| --- | --- |
-| `8123` | HTTP interface (curl, browser, most client libraries) |
-| `19000` | Native protocol (mapped from container `9000`) |
-| `9363` | Prometheus metrics |
+| Port      | Purpose                                               |
+| --------- | ----------------------------------------------------- |
+| `8123`  | HTTP interface (curl, browser, most client libraries) |
+| `19000` | Native protocol (mapped from container `9000`)      |
+| `9363`  | Prometheus metrics                                    |
 
 ### Option B — ClickHouse Cloud
 
@@ -99,13 +98,13 @@ curl --user "$USER_NAME:$PASSWORD" --request POST --data-binary 'SELECT 1' "http
 
 Environment variables are read from [`.env`](.env):
 
-| Variable | Used by | Meaning |
-| --- | --- | --- |
-| `HOST` | Python client / curl | ClickHouse Cloud endpoint host |
-| `USER_NAME` | Python client / curl | HTTP user |
-| `PASSWORD` | Python client / curl | HTTP password |
-| `CLICKHOUSE_PASSWORD` | docker-compose | Local server password |
-| `CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT` | docker-compose | Enables SQL-driven access control (`1` = on) |
+| Variable                                 | Used by              | Meaning                                        |
+| ---------------------------------------- | -------------------- | ---------------------------------------------- |
+| `HOST`                                 | Python client / curl | ClickHouse Cloud endpoint host                 |
+| `USER_NAME`                            | Python client / curl | HTTP user                                      |
+| `PASSWORD`                             | Python client / curl | HTTP password                                  |
+| `CLICKHOUSE_PASSWORD`                  | docker-compose       | Local server password                          |
+| `CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT` | docker-compose       | Enables SQL-driven access control (`1` = on) |
 
 > ⚠️ **Never commit real credentials.** This repo's `.env` and any `*clickhouse-api-key*` files
 > contain secrets — keep them local and use `<host>` / `<password>` placeholders in docs.
@@ -116,14 +115,14 @@ Environment variables are read from [`.env`](.env):
 
 2,000 rows of Vietnamese F&B orders. Schema and reference totals:
 
-| Column | ClickHouse type | Meaning |
-| --- | --- | --- |
-| `order_id` | `UInt32` | Order identifier |
-| `order_time` | `DateTime` | Order timestamp |
-| `city` | `LowCardinality(String)` | Ha Noi / Da Nang / TP HCM |
-| `product` | `LowCardinality(String)` | Banh mi / Ca phe / Tra sua / Nuoc ep |
-| `quantity` | `UInt8` | Units ordered |
-| `unit_price` | `UInt32` | Price per unit (VND) |
+| Column         | ClickHouse type            | Meaning                              |
+| -------------- | -------------------------- | ------------------------------------ |
+| `order_id`   | `UInt32`                 | Order identifier                     |
+| `order_time` | `DateTime`               | Order timestamp                      |
+| `city`       | `LowCardinality(String)` | Ha Noi / Da Nang / TP HCM            |
+| `product`    | `LowCardinality(String)` | Banh mi / Ca phe / Tra sua / Nuoc ep |
+| `quantity`   | `UInt8`                  | Units ordered                        |
+| `unit_price` | `UInt32`                 | Price per unit (VND)                 |
 
 Reference totals: total revenue `220,140,000` VND · top city `TP HCM` 74,690,000 ·
 top product `Tra sua` 69,210,000.
@@ -148,6 +147,3 @@ top product `Tra sua` 69,210,000.
 docker compose down       # stop the lab, keep data
 docker compose down -v    # stop and delete the volume (wipes all local data)
 ```
-=======
-# clickhouse-certified-developer-exam
->>>>>>> bf5748d1b0fc3fa50263c0f28bd3f553049e4978
