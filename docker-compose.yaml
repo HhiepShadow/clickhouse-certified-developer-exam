@@ -1,0 +1,27 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8
+    container_name: clickhouser
+    environment:
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: ${CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT}
+    env_file:
+      - .env
+    ports:
+      - 8123:8123
+      - 19000:9000
+      - 9363:9363
+    volumes:
+      - clickhouser-data:/var/lib/clickhouse
+      - ./config/lab.xml:/etc/clickhouse-server/config.d/lab.xml:ro
+    ulimits:
+      nofile: 262144
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8123/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  clickhouser-data:

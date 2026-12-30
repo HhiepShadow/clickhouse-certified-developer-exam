@@ -1,0 +1,1 @@
+SELECT * FROM don_hang LIMIT 10;
