@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ClickHouse Certified Developer — Study & Lab Workspace
 
 A hands-on workspace for learning **ClickHouse** and preparing for the **ClickHouse Certified
@@ -147,3 +148,6 @@ top product `Tra sua` 69,210,000.
 docker compose down       # stop the lab, keep data
 docker compose down -v    # stop and delete the volume (wipes all local data)
 ```
+=======
+# clickhouse-certified-developer-exam
+>>>>>>> bf5748d1b0fc3fa50263c0f28bd3f553049e4978
