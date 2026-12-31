@@ -1,8 +1,6 @@
 # Practice Questions — Index & Scoring Guide
 
-> **60 original, exam-style questions** across the eight knowledge domains. These are **not**
-> real, leaked, or official exam content — they are written to the same topics, difficulty, and
-> reasoning style you should expect. Every question ships with a full answer explanation.
+> 60 original review questions grouped by topic. Use [timed SQL tasks](../mocks/README.md) to simulate the exam.
 
 ---
 
@@ -43,13 +41,13 @@
 | 5–6 | Re-read the docs module, then re-drill |
 | ≤ 4 | Re-study the whole domain before proceeding |
 
-Aggregate (60 total): **≥ 48 (80%)** is the target before booking. Below that, use the
+Aggregate (60 total): **≥ 48 (80%)** is a suggested review goal. Below that, use the
 [study plan](../02-study-plan.md) readiness self-assessment to find your weakest domain.
 
 ### Suggested timing
 
 - Untimed first pass for learning.
-- Then a **timed simulation**: 60 questions in ~75 minutes (~1.25 min/question) with no notes.
+- Time the SQL mocks separately.
 - Log every wrong answer in a "miss list" and review it the day before the exam.
 
 ---

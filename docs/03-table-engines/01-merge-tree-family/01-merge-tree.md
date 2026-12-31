@@ -1,23 +1,22 @@
 # MergeTree — the Base Engine
 
-> Module: 03-table-engines | Difficulty: Beginner | Exam weight: High
+> For `ccd_lab.orders`, first load the CSV with [Cloud lab 01](../../cloud/README.md). Use the same service for the examples below.
+
+> Module: 03-table-engines | Difficulty: Beginner | Study priority: High
 
 ## 1. Concept
 
 `MergeTree` is the foundation of every other engine in the family. It defines the storage contract
 that all variants reuse:
 
-- **Immutable parts.** Each `INSERT` creates one or more new *data parts* on disk. An existing part
-  is **never modified in place**; instead, ClickHouse periodically combines smaller parts into
-  larger ones (**background merges**). Merges are the only way data layout changes.
-- **Column-oriented storage.** Within a part, every column is stored in its own file (`.bin`) plus a
-  compressed size file (`.mrk` marks). A query reads only the columns it needs.
+- **Immutable parts.** A nonempty synchronous insert can write several parts. Asynchronous inserts may combine requests before flushing. Merges and mutations create replacement parts.
+- **Column-oriented storage.** Wide parts store column streams separately. Compact parts share a data file. Marks locate granules in those streams.
 - **Sorted by `ORDER BY`.** Rows in each part are sorted by the sort key, which makes range
   filtering and prefix lookups fast.
 - **Sparse primary index.** The index stores one entry per **granule** (default `index_granularity
   = 8192` rows), not per row. This is why ClickHouse scans are cheap even on billions of rows: it
   locates the granules that can match and skips the rest.
-- **Partitions.** `PARTITION BY` groups rows into directories. Parts only merge **within** the same
+- **Partitions.** `PARTITION BY` assigns rows to logical partitions. Parts only merge **within** the same
   partition, and `DROP PARTITION` deletes a whole partition cheaply.
 
 Query results from a plain `MergeTree` are deterministic (it never rewrites values), so `FINAL` is
@@ -90,9 +89,7 @@ Load the sample data:
 
 ```sql
 INSERT INTO orders
-SELECT * FROM file('don_hang.csv', 'CSVWithNames',
-    'order_id UInt32, order_time DateTime, city LowCardinality(String),
-     product LowCardinality(String), quantity UInt8, unit_price UInt32');
+SELECT * FROM ccd_lab.orders;
 ```
 
 ### 3.2 Observe parts grow, then merge
@@ -180,9 +177,7 @@ ENGINE = MergeTree PARTITION BY toYYYYMM(order_time)
 ORDER BY (city, product, order_time)""")
 
 client.command("""INSERT INTO orders
-SELECT * FROM file('don_hang.csv','CSVWithNames',
- 'order_id UInt32, order_time DateTime, city LowCardinality(String),
-  product LowCardinality(String), quantity UInt8, unit_price UInt32')""")
+SELECT * FROM ccd_lab.orders""")
 
 print(client.query("SELECT count(), uniqExact(city) FROM orders").result_set)
 ```

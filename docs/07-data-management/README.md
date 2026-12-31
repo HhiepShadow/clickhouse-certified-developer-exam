@@ -30,7 +30,7 @@ After this module you can:
 
 ## Topics
 
-| # | File | Focus | Exam weight |
+| # | File | Focus | Study priority |
 | --- | --- | --- | --- |
 | 1 | [01-mutations-and-deletes.md](01-mutations-and-deletes.md) | Mutations, lightweight deletes, partition drops, `system.mutations` | High |
 | 2 | [02-ttl.md](02-ttl.md) | Column/table TTL, `TTL ... DELETE`, tiered storage, merge application | High |

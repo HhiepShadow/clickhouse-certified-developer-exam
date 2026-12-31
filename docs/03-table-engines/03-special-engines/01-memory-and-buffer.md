@@ -1,21 +1,17 @@
 # Memory and Buffer
 
-> Module: 03-table-engines | Difficulty: Intermediate | Exam weight: Medium
+> For `ccd_lab.orders`, first load the CSV with [Cloud lab 01](../../cloud/README.md). For self-managed engines, run the load against the local server instead. Check [Cloud compatibility](https://clickhouse.com/docs/cloud/reference/cloud-compatibility) before choosing an engine.
+
+> Module: 03-table-engines | Difficulty: Intermediate | Study priority: Medium
 
 ## 1. Concept
 
 ### Memory
 
-The `Memory` engine stores data **only in RAM**, uncompressed, in a **single part**. It is used for
-small tables you read whole (dictionaries-ish lookups, temporary join targets).
+[Memory](https://clickhouse.com/docs/reference/engines/table-engines/special/memory) holds blocks in RAM, supports parallel reads and optional compression, and has no MergeTree primary index. Data is lost on restart. On Cloud, use a persistent native connection because the data is local to a node.
 
-- **Non-persistent**: the data is lost on server restart (only the table definition survives).
-- **Single part / single thread**: reads are not parallel; there is no index beyond the primary key
-  if you declare one.
-- `SETTINGS` control a size cap; when exceeded, **new inserts are refused** (they don't evict old
-  data): `min_bytes_to_keep`, `max_bytes_to_keep`, `min_rows_to_keep`, `max_rows_to_keep`.
-- Lookup performance is roughly O(1) hashing for a single equality key, so it's good as a JOIN
-  right-hand side pulled into memory.
+- `max_rows_to_keep` and `max_bytes_to_keep` enable eviction of older blocks. The corresponding minimum settings can retain extra rows or bytes. Check actual retention with `count()`.
+- Use this for small temporary working sets. An equality predicate can require a scan.
 
 ### Buffer
 
@@ -88,9 +84,7 @@ ENGINE = Buffer(currentDatabase(), orders, 16, 10, 60,
 
 -- Many small inserts go to the buffer...
 INSERT INTO orders_buffer
-SELECT * FROM file('don_hang.csv','CSVWithNames',
- 'order_id UInt32, order_time DateTime, city LowCardinality(String),
-  product LowCardinality(String), quantity UInt8, unit_price UInt32');
+SELECT * FROM ccd_lab.orders;
 
 -- Force a flush to `orders`
 OPTIMIZE TABLE orders_buffer FINAL;
@@ -112,8 +106,7 @@ SELECT count() FROM orders;
 ## 5. Common Pitfalls (Exam Traps)
 
 - **Memory is not durable.** Restart the server and every `Memory` table row is gone.
-- **`Memory` refuses new inserts once the size cap is hit** — it does not evict. Your writers get
-  errors.
+- Size limits operate on blocks. Check retention before relying on recent data.
 - **`Buffer` is not a queue and not durable.** Un-flushed rows are lost on crash.
 - **Buffer only helps writes.** It does not accelerate arbitrary reads of the destination.
 - **`Distributed` vs `Buffer` confusion**: both "sit in front of" other tables, but `Distributed`
@@ -123,7 +116,7 @@ SELECT count() FROM orders;
 ## 6. Hands-on Lab
 
 1. Create `city_tz` (`Memory`) and JOIN it against `orders`.
-2. Inspect `system.parts` for the Memory table — it holds a **single part**.
+2. Inspect `system.parts` for the Memory table — it has no MergeTree parts.
 3. Create `orders_buffer` in front of `orders` and insert `don_hang.csv` into the buffer.
 4. Flush with `OPTIMIZE TABLE orders_buffer FINAL` and confirm `orders` now has the rows.
 5. Explain what would happen to both tables on a server restart (data lost in Memory + Buffer;
@@ -158,7 +151,7 @@ print(c.query("SELECT count() FROM orders").result_set)
 **A.** Entirely in RAM; all rows are lost on restart (only the definition persists).
 
 **Q2.** What happens when a `Memory` table exceeds `max_bytes_to_keep`?
-**A.** New inserts are rejected (old data is not evicted).
+**A.** Older blocks may be evicted subject to minimum retention settings.
 
 **Q3.** What does a `Buffer` flush to, and what triggers a flush?
 **A.** It flushes to its configured target table (database + table), when any of the time/row/byte
@@ -174,7 +167,7 @@ thresholds is reached (or on `OPTIMIZE`/drop).
 **A.** `Memory` (or a dictionary / small `MergeTree` if persistence is required).
 
 **Q7.** How many parts does a `Memory` table have after several inserts?
-**A.** Exactly one — `Memory` keeps a single part.
+**A.** Zero MergeTree parts. Data is held in blocks.
 
 ## 8. References
 

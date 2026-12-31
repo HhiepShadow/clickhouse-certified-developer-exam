@@ -1,6 +1,6 @@
 # Metrics and Logs
 
-> Module: 09-monitoring-and-operations | Difficulty: Intermediate | Exam weight: Medium
+> Module: 09-monitoring-and-operations | Difficulty: Intermediate | Study priority: Medium
 
 ## 1. Concept
 

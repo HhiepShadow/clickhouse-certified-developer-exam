@@ -23,11 +23,9 @@
 | Resource | URL | Good for |
 | --- | --- | --- |
 | **ClickHouse Academy** | <https://clickhouse.com/learn> | Official courses, labs, and the **certification** page |
-| **Certification details** | on the Academy page | Current exam format, price, registration, and prerequisites |
+| **Certification details** | <https://clickhouse.com/learn/certification> | Current exam format, price, registration, and prerequisites |
 
-> ⚠️ The Academy page is the **single source of truth** for the exam's current format (question
-> count, duration, passing score, delivery). Always verify there before booking; this repo's exam
-> module explains the *knowledge domains*, which are stable, but not the changing logistics.
+> Check the certification FAQ before purchasing an attempt.
 
 ---
 

@@ -9,7 +9,7 @@
 ## 1. How to use this plan
 
 - **14-day plan** — comfortable pace; assumes ~1.5–2 hours/day and that you do every lab.
-- **7-day cram plan** — compressed; assumes ~3–4 hours/day and prioritizes High-weight domains.
+- **7-day cram plan** — compressed; assumes ~3–4 hours/day and prioritizes hands-on objectives.
 - The `docs/` paths are relative to `docs/` (e.g. `02-data-types` = `docs/02-data-types/`).
 - **Rule of thumb**: for each domain, read the docs → do the lab → drill the matching
   practice-question file. Do not skip the drill step; it is what converts reading into recall.
@@ -87,6 +87,8 @@ Legend: `[ ]` todo · `[x]` done.
 - [ ] Drill: practice bank 03 (Q6–Q10)
 - [ ] Milestone: **M4**
 
+Complete [Cloud labs 01–05](../cloud/README.md) by day 10 and 06–10 by day 13.
+
 **Day 10 — Data ingestion**
 - [ ] Read [`06-data-ingestion/`](../06-data-ingestion/)
 - [ ] Practise `INSERT ... FORMAT JSONEachRow` and piping a CSV file
@@ -112,7 +114,7 @@ Legend: `[ ]` todo · `[x]` done.
 
 **Day 14 — Final review & timed simulation**
 - [ ] Skim [`11-advanced-topics/`](../11-advanced-topics/) at awareness level (replication, sharding, Keeper)
-- [ ] Full-timed simulation: all six banks, timed, no notes
+- [ ] Complete [Mock A](mocks/a.md) in 120 minutes using the [mock rules](mocks/README.md).
 - [ ] Review [`03-cheatsheet.md`](03-cheatsheet.md) end to end
 - [ ] Run the **readiness self-assessment** below
 - [ ] Milestone: **M8**
@@ -121,8 +123,7 @@ Legend: `[ ]` todo · `[x]` done.
 
 ## 4. The 7-day cram plan
 
-> Prioritizes **High**-weight domains (modeling, engines, querying, optimization). Skim labs
-> rather than fully completing them.
+> Prioritize the [Cloud labs](../cloud/README.md). Complete 01–04 by day 2, 05–06 by day 4 and 07–10 by day 6.
 
 **Day 1 — Foundations + types**
 - [ ] Skim [`00-orientation/`](../00-orientation/), [`01-getting-started/`](../01-getting-started/)
@@ -151,7 +152,7 @@ Legend: `[ ]` todo · `[x]` done.
 
 **Day 7 — Final review & simulation**
 - [ ] Skim [`11-advanced-topics/`](../11-advanced-topics/)
-- [ ] Timed simulation (all banks)
+- [ ] Complete [Mock B](mocks/b.md) in 120 minutes after [setup](mocks/README.md).
 - [ ] Cheatsheet + glossary review
 - [ ] Readiness self-assessment
 
@@ -178,8 +179,7 @@ Tick only what you can do **without looking anything up**. Aim for **≥ 12 / 16
 - [ ] 15. Configure `TTL` to delete old rows and a dictionary with `dictGet`.
 - [ ] 16. Create a user/role, `GRANT` privileges, and enforce a row policy.
 
-**Scoring**: ≥ 14 = exam ready. 10–13 = revise the gaps, re-drill those banks. ≤ 9 = re-read
-the High-weight docs modules before booking.
+This checklist measures general knowledge. Judge practical readiness by completing both timed mocks on separate days and correcting mistakes against the [five objectives](01-blueprint-and-domains.md).
 
 ---
 

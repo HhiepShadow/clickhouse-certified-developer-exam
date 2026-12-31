@@ -1,4 +1,3 @@
-
 # ClickHouse 01 - Nền tảng và setup môi trường
 
 Sau phần này bạn có một ClickHouse chạy trên máy cá nhân bằng Docker và gõ được những câu SQL đầu tiên. Bạn cần máy có ít nhất 8 GB RAM và 20 GB ổ đĩa trống.
@@ -22,7 +21,7 @@ Hệ thống thực tế thường dùng cả hai: PostgreSQL phục vụ ứng 
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | `pwd`, `ls -la`, `cd thu_muc`                                                              | Xem vị trí, liệt kê, di chuyển file và thư mục |
 | `mkdir -p a/b`, `cp`, `mv`                                                                 | Tạo thư mục (con), chép, đổi tên                |
-| `cat file`, `less file`, `tail -f file`                                                    | Xem file, theo lõi log                                |
+| `cat file`, `less file`, `tail -f file`                                                    | Xem file, theo dõi log                                |
 | `nano file`                                                                                    | Sửa file                                              |
 | `chmod`, `chown`                                                                             | Đổi quyền, đổi chủ sở hữu                      |
 | `df -h`, `free -h`,  `top`                                                                 | Ổ đĩa, RAM, tiến trình                            |
@@ -46,7 +45,7 @@ Hệ thống thực tế thường dùng cả hai: PostgreSQL phục vụ ứng 
 | Mệnh đề                  | Ý nghĩa                                              |
 | --------------------------- | ------------------------------------------------------ |
 | `SELECT cot FROM bang`    | Lấy cột nào, từ đâu                              |
-| `WHERE`                   | Lọc dòng trước khi góm nhóm                      |
+| `WHERE`                   | Lọc dòng trước khi gom nhóm                      |
 | `GROUP BY`                | Gom nhóm để tính `count()`, `sum()`, `avg()` |
 | `HAVING`                  | Lọc sau khi gom nhóm                                 |
 | `ORDER BY ... DESC \| ASC` | Sắp xếp giảm dần, tăng dần (mặc định)         |
@@ -78,133 +77,106 @@ docker --version
 docker compose version
 ```
 
-### Bước 2: tạo thư mục lab
+### Bước 2. Dùng cấu hình có trong repo
 
-```Shell
-mkdir -p ~/ch-lab/config
-cd ~/ch-lab
+Mở terminal tại thư mục chứa [docker-compose.yaml](../../docker-compose.yaml). File [config/lab.xml](../../config/lab.xml) đã cấu hình ổ backup và metrics. Compose hiện công bố cổng trên các giao diện mạng của máy. Để chỉ cho phép kết nối từ máy cá nhân, thêm `127.0.0.1:` trước từng ánh xạ cổng trong bản cấu hình cục bộ.
+
+### Bước 3. Khai báo biến môi trường
+
+Tạo hoặc bổ sung hai dòng trong `.env`, thay phần trong ngoặc bằng mật khẩu riêng và giữ nguyên các biến Cloud nếu đã có.
+
+```dotenv
+CLICKHOUSE_PASSWORD=<mat_khau_lab>
+CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
 ```
 
-### Bước 3: Tạo file `docker-compose.yaml`
+### Bước 4. Kiểm tra và khởi động
 
-```YAML
-services:
-  clickhouse:
-    image: clickhouse/clickhouse-server:26.8
-      container: clickhouser
-      environment:
-        CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD}"
-        CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
-      ports:
-        - "127.0.0.1:8123:8123"
-        - "127.0.0.1:9000:9000" # "127.0.0.1:19000:9000"
-        - "127.0.0.1:9363:9363"
-      env-file:
-        - .env
-      volumes:
-        - clickhouser_data:/var/lib/clickhouse
-        - ./config/lab.xml:/etc/clickhouse-server/config.d/lab.xml:ro
-      ulimits:
-        nofile: 262144
-      healthcheck:
-      	test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8123/ping"]
-        interval: 10s
-        retries: 6
-      restart: unless-stopped
-
-volumes:
-  - clickhouser_data:
-```
-
-
-
-| Cổng    | Dùng cho                                         |
-| -------- | ------------------------------------------------- |
-| `8123` | HTTP: `curl`, trình duyệt, đa số thư viện |
-| `9000` | Giao thức native: `clickhouse-client`          |
-| `9363` | Metrics cho Prometheus                            |
-
-### Bước 4: tạo file config/lab.xml
-
-- File này bật nơi lưu backup và metrics, dùng ở phần 07.
-  ```XML
-  <clickhouse>
-    <storage_configuration>
-      <disks>
-        <backups>
-          <type>local</type>
-          <path>/var/lib/clickhouse/backups/</path>
-        </backups>
-      </disks>
-    </storage_configuration>
-    <backups>
-      <allowed_disk>backups</allowed_disk>
-    </backups>
-    <prometheus>
-      <endpoint>/metrics</endpoint>
-      <port>9363</port>
-      <metrics>true</metrics>
-      <events>true</events>
-      <asynchronous_metrics>true</asynchronous_metrics>
-    </prometheus>
-  </clickhouse>
-  ```
-
-### Bước 5: chạy và kết nối
-
-```Shell
+```bash
+docker compose config --quiet
 docker compose up -d
 docker compose ps
-docker exec -it ch clickhouse-client --password lab123
 ```
 
-- Bạn cũng có thể mở `http://localhost:8123/play` trên trình duyệt, nhập user default và mật khẩu `lab123`.
-- Mật khẩu trong file chỉ dành cho lab. Phần 07 trình bày cách giữ secret cho production.
-- Cú pháp file Compose và nội dung cấu hình đã được kiểm tra. Riêng việc kéo image từ Docker Hub thì chưa chạy thử trong lúc soạn.
+### Bước 5. Kết nối sau khi trạng thái là healthy
+
+```bash
+docker compose exec clickhouse clickhouse-client --ask-password
+```
+
+Nhập mật khẩu vừa đặt cho user `default`. Từ máy chủ Docker, dùng `http://localhost:8123/play` hoặc native client qua cổng `19000`. Trong container, cổng native là `9000`. Prometheus dùng cổng `9363`.
 
 ## LAB 01: Những câu lệnh đầu tiên
 
 __Mục tiêu__: tạo bảng, chèn, truy vấn, và kiểm tra dữ liệu còn sau khi khởi động lại.
 
-1. Kiểm tra phiên bản:
-   SELECT version();
-2. Tạo database và bảng:
-   CREATE DATABASE hoc;
+Dùng bảng mới cho ví dụ bên dưới. [Script riêng](1-fundamentals_env_setup.sql) dùng dữ liệu khác và chạy `TRUNCATE TABLE hoc.diem`, xóa toàn bộ điểm hiện có. Chỉ chạy script trên bảng thực hành có thể xóa.
+
+#### 1. Kiểm tra phiên bản:
+
+```SQL
+SELECT version();
+```
+
+#### 2. Tạo database và bảng:
+
+```SQL
+CREATE DATABASE IF NOT EXISTS hoc;
 
 CREATE TABLE hoc.diem
 (
-    ten  String,
-    mon  String,
+    ten String,
+    mon String,
     diem Float32,
     ngay Date
 )
 ENGINE = MergeTree
 ORDER BY (mon, ten);
-3.  Chèn dữ liệu:
+```
+
+#### 3.  Chèn dữ liệu:
+
+```SQL
 INSERT INTO hoc.diem VALUES
 ('An', 'Toan', 8.5, '2026-01-10'),
 ('An', 'Ly', 7, '2026-01-11'),
 ('Binh', 'Toan', 9, '2026-01-10'),
 ('Chi', 'Ly', 6.5, '2026-01-11');
-4.  Tính điểm trung bình từng môn:
+```
+
+#### 4. Tính điểm trung bình của từng môn:
+
+```SQL
 SELECT mon, count() AS so_bai, avg(diem) AS trung_binh
 FROM hoc.diem
 GROUP BY mon
 ORDER BY trung_binh DESC;
-Kết quả đúng: Toan có 2 bài, trung bình 8.75. Ly có 2 bài, trung bình 6.75.
-5.  Gõ exit, khởi động lại container rồi đếm lại:
+```
+
+#### 5. Gõ `exit`, khởi động lại container và đếm lại:
+
+```Shell
 docker compose restart
-docker exec -it ch clickhouse-client --password lab123 -q "SELECT count() FROM hoc.diem"
-Vẫn ra 4 dòng, vì dữ liệu nằm trong volume ch_data.
-6.  Cảm nhận tốc độ bằng cách cộng 1 tỷ số:
-SELECT sum(number) FROM numbers(1000000000);
-Tự làm: tìm điểm cao nhất của từng học sinh. Gợi ý: max(diem) và GROUP BY ten.
-Lỗi thường gặp
-Hiện tượng	Nguyên nhân	Cách xử lý
-port is already allocated	Cổng đang bị chiếm	Đổi số bên trái, ví dụ 127.0.0.1:18123:8123
-Authentication failed	Sai mật khẩu, hoặc volume tạo với mật khẩu cũ	Kiểm tra CLICKHOUSE_PASSWORD rồi tạo lại container
-Container tự thoát	Thiếu RAM hoặc XML sai	Xem docker compose logs clickhouse
-permission denied khi gọi Docker	Chưa vào nhóm docker	Đăng xuất rồi đăng nhập lại
-Unknown table	Quên tên database	Ghi đủ hoc.diem
-Dọn dẹp
-docker compose down dừng lab và giữ dữ liệu. docker compose down -v xóa luôn volume và mọi dữ liệu, chỉ dùng khi muốn làm lại từ đầu.
+docker compose exec clickhouse clickhouse-client --ask-password -q "SELECT count() FROM hoc.diem"
+```
+
+#### 6. Cảm nhận tốc độ bằng cách cộng 1 tỷ số:
+
+```SQL
+SELECT sum(number) FROM numbers(1_000_000_000);
+```
+
+### Lỗi thường gặp:
+
+| Hiện tượng                         | Nguyên nhân                                         | Cách xử lý                                              |
+| ------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------- |
+| `port is already allocated`         | Cổng đang bị chiếm                                | Đổi số bên trái, ví dụ: `127.0.0.1:18123:8123`    |
+| `Authentication failed`             | Sai mật khẩu, hoặc volume tạo với mật khẩu cũ | Kiểm tra `CLICKHOUSE_PASSWORD` rồi tạo lại container |
+| Container tự thoát                  | Thiếu RAM hoặc XML sai                              | Xem log `docker compose logs clickhouse`                 |
+| `permission denied` khi gọi Docker | Chưa vào nhóm `docker`                           | Đăng xuất rồi đăng nhập lại                        |
+| `Unknown table`                     | Quên tên database                                   | Ghi đủ `hoc.diem`                                      |
+
+### Dọn dẹp:
+
+- `docker compose down` dừng lab và giữ dữ liệu
+- `docker compose down -v` xoá luôn volume và mọi dữ liệu, chỉ dùng khi muốn làm lại từ đầu

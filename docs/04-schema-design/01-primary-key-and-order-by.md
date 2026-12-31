@@ -1,6 +1,8 @@
 # Primary Key & ORDER BY
 
-> Module: 04-schema-design | Difficulty: Intermediate–Advanced | Exam weight: High
+> For `ccd_lab.orders`, first load the CSV with [Cloud lab 01](../cloud/README.md). Use the same service for the examples below.
+
+> Module: 04-schema-design | Difficulty: Intermediate–Advanced | Study priority: High
 
 ## 1. Concept
 
@@ -154,8 +156,7 @@ ORDER BY (city, product, order_time);
 
 INSERT INTO don_hang
 SELECT order_id, order_time, city, product, quantity, unit_price
-FROM file('don_hang.csv', 'CSVWithNames',
-          'order_id UInt32, order_time DateTime, city String, product String, quantity UInt8, unit_price UInt32');
+FROM ccd_lab.orders;
 
 -- 2. Inspect the index
 SELECT name, rows, marks, primary_key_bytes_in_memory

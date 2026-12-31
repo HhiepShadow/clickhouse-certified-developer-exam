@@ -1,6 +1,6 @@
 # Use Cases & Limitations
 
-> Module: 00-orientation | Difficulty: Beginner | Exam weight: Medium
+> Module: 00-orientation | Difficulty: Beginner | Study priority: Medium
 
 ## 1. Concept
 

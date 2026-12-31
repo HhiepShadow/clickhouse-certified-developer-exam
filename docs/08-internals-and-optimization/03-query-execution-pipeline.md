@@ -1,6 +1,6 @@
 # Query Execution Pipeline
 
-> Module: 08-internals-and-optimization | Difficulty: Advanced | Exam weight: Medium
+> Module: 08-internals-and-optimization | Difficulty: Advanced | Study priority: Medium
 
 ## 1. Concept
 

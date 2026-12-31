@@ -1,7 +1,7 @@
 # Module 09 — Monitoring & Operations
 
 > Study module for the **ClickHouse Certified Developer** exam.
-> Domain: **Operations & monitoring** (medium weight).
+> Domain: **Operations & monitoring**.
 
 ## Overview
 
@@ -19,14 +19,14 @@ Prerequisites: [Module 08 — Internals & Optimization](../08-internals-and-opti
 After this module you will be able to:
 
 - Navigate the key **`system.*` tables** and know what each one answers.
-- Read **`system.query_log`** to find slow, expensive, and failing queries (`type = 'Query'` vs `'Exception'`).
+- Read **`system.query_log`** to find slow, expensive, and failing queries (`type = 'QueryFinish'` vs `'ExceptionBeforeStart'` or `'ExceptionWhileProcessing'`).
 - Distinguish **`system.metrics`**, **`system.events`**, and **`system.asynchronous_metrics`**, and expose them via **`/metrics`** (Prometheus).
 - Locate server logs, `system.text_log`, and **`system.crash_log`**.
 - Diagnose and fix the common operational failures (too many parts, memory limit, replication lag, stuck mutations, full disk) using concrete queries.
 
 ## Topics
 
-| # | File | Focus | Exam weight |
+| # | File | Focus | Study priority |
 | --- | --- | --- | --- |
 | 01 | [01-system-tables.md](01-system-tables.md) | Catalogue of important `system.*` tables + useful queries | High |
 | 02 | [02-system-query-log.md](02-system-query-log.md) | `query_log` schema, enabling logging, slow/expensive/failed queries | High |

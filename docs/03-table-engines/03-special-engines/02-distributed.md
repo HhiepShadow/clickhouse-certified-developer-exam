@@ -1,6 +1,8 @@
 # Distributed
 
-> Module: 03-table-engines | Difficulty: Intermediate | Exam weight: High
+> For `ccd_lab.orders`, first load the CSV with [Cloud lab 01](../../cloud/README.md). For self-managed engines, run the load against the local server instead. Check [Cloud compatibility](https://clickhouse.com/docs/cloud/reference/cloud-compatibility) before choosing an engine.
+
+> Module: 03-table-engines | Difficulty: Intermediate | Study priority: High
 
 ## 1. Concept
 
@@ -85,9 +87,7 @@ Writes (routed by `city`) and parallel reads:
 ```sql
 -- Routed to shards by `city`
 INSERT INTO orders_dist
-SELECT * FROM file('don_hang.csv','CSVWithNames',
- 'order_id UInt32, order_time DateTime, city LowCardinality(String),
-  product LowCardinality(String), quantity UInt8, unit_price UInt32');
+SELECT * FROM ccd_lab.orders;
 
 -- Aggregate across all shards, in parallel
 SELECT city, sum(quantity * unit_price) AS revenue

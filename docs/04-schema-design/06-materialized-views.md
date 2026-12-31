@@ -1,6 +1,8 @@
 # Materialized Views
 
-> Module: 04-schema-design | Difficulty: Advanced | Exam weight: High
+> For `ccd_lab.orders`, first load the CSV with [Cloud lab 01](../cloud/README.md). Use the same service for the examples below.
+
+> Module: 04-schema-design | Difficulty: Advanced | Study priority: High
 
 ## 1. Concept
 
@@ -116,8 +118,7 @@ Insert raw orders; the MV aggregates them into `daily_city_revenue`, and `Summin
 ```sql
 INSERT INTO don_hang
 SELECT order_id, order_time, city, product, quantity, unit_price
-FROM file('don_hang.csv', 'CSVWithNames',
-          'order_id UInt32, order_time DateTime, city String, product String, quantity UInt8, unit_price UInt32');
+FROM ccd_lab.orders;
 
 SELECT day, city, sum(revenue) AS revenue
 FROM daily_city_revenue GROUP BY day, city ORDER BY day, city;
@@ -182,8 +183,7 @@ FROM don_hang GROUP BY city;
 -- 3. Load data (the MV fires per insert block)
 INSERT INTO don_hang
 SELECT order_id, order_time, city, product, quantity, unit_price
-FROM file('don_hang.csv', 'CSVWithNames',
-          'order_id UInt32, order_time DateTime, city String, product String, quantity UInt8, unit_price UInt32');
+FROM ccd_lab.orders;
 
 -- 4. Read the aggregate
 SELECT city, sum(revenue) AS revenue FROM city_revenue GROUP BY city ORDER BY revenue DESC;

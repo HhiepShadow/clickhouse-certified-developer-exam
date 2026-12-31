@@ -1,6 +1,6 @@
 # Integration Engines (Merge, Set, URL, Kafka, MySQL, PostgreSQL, S3, JDBC)
 
-> Module: 03-table-engines | Difficulty: Intermediate | Exam weight: Medium
+> Module: 03-table-engines | Difficulty: Intermediate | Study priority: Medium
 
 ## 1. Concept
 

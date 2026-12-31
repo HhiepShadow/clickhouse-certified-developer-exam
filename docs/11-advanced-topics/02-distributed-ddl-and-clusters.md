@@ -1,6 +1,6 @@
 # Distributed DDL & Clusters
 
-> Module: 11-advanced-topics | Difficulty: advanced | Exam weight: **awareness**.
+> Module: 11-advanced-topics | Difficulty: advanced | Study priority: **awareness**.
 
 ## 1. Concept
 

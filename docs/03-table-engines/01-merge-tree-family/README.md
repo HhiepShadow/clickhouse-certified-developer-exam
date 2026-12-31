@@ -2,8 +2,7 @@
 
 ## Overview
 
-The **MergeTree** family is the workhorse of ClickHouse and the **highest-weight topic** on the
-Certified Developer exam. All members share the same storage machinery: data is written into
+The **MergeTree** family is the workhorse of ClickHouse. All members share the same storage machinery: data is written into
 immutable **parts**, sorted by the `ORDER BY` key, indexed with a sparse primary index, and
 continuously merged in the background. Each variant only changes **what happens during a merge**
 — whether rows are de-duplicated, summed, collapsed, or replaced by aggregate states.

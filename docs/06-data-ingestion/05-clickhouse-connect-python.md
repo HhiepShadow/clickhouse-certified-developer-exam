@@ -1,6 +1,6 @@
 # 05 — clickhouse-connect (Python)
 
-> Module: 06-data-ingestion | Difficulty: Intermediate | Exam weight: High
+> Module: 06-data-ingestion | Difficulty: Intermediate | Study priority: High
 
 ## 1. Concept
 

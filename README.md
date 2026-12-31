@@ -1,10 +1,11 @@
 # ClickHouse Certified Developer — Study & Lab Workspace
 
 A hands-on workspace for learning **ClickHouse** and preparing for the **ClickHouse Certified
-Developer** exam. It bundles a self-contained lab environment, a full study knowledge base, 8
-end-to-end labs, exam-style practice banks, and ready-to-run client scripts.
+Developer** exam.
 
----
+**Lộ trình thực hành** · [Báo cáo rà soát](docs/audit.md) → [10 lab Cloud](docs/cloud/README.md) → [2 project và đồ án cuối](docs/projects/README.md) → [2 đề thi thử](docs/exam/mocks/README.md)
+
+Xem [5 nhóm mục tiêu và quy định thi](docs/exam/01-blueprint-and-domains.md) trước khi bắt đầu. Bộ 60 câu hỏi cũ dùng để tự ôn lý thuyết.
 
 ## 1. What's in this repository
 
@@ -40,6 +41,8 @@ docs/
 ├── 09-monitoring-and-operations/ ← system tables, query_log, metrics, troubleshooting
 ├── 10-security-access-control/   ← users, roles, RBAC, row/column policies, quotas
 ├── 11-advanced-topics/           ← replication, sharding, Distributed, integrations
+├── cloud/                        ← native client practice
+├── projects/                     ← sales, latency and reconciliation
 ├── labs/                         ← 8 hands-on labs
 ├── exam/                         ← blueprint, study plan, cheatsheet, practice questions
 └── resources/                    ← glossary, references
@@ -53,7 +56,7 @@ Start at the [documentation index](docs/README.md), or jump straight to the
 ## 3. Prerequisites
 
 - **Docker** + Docker Compose (for the local server), **or** a ClickHouse Cloud account.
-- **Python 3.12+** with `clickhouse_connect` and `python-dotenv` (a venv is bundled at `path/to/venv`).
+- **Python 3.12+** with `clickhouse_connect` and `python-dotenv`. Run `python3 -m venv path/to/venv` and `./path/to/venv/bin/python -m pip install -r requirements.txt` for Python examples.
 - Optional: `curl`, `clickhouse-client`, `clickhouse-local`, `pandas` (for `insert_df`).
 - ≥ 8 GB RAM and ≥ 20 GB free disk for the local Docker setup.
 
@@ -69,7 +72,7 @@ docker compose up -d
 docker compose ps
 
 # Open the SQL console over the native protocol
-docker exec -it clickhouser clickhouse-client --password "$CLICKHOUSE_PASSWORD" -q "SELECT version()"
+docker exec -it clickhouser clickhouse-client --ask-password -q "SELECT version()"
 
 # Or use the browser play UI:  http://localhost:8123/play
 ```
@@ -85,8 +88,8 @@ Exposed ports:
 ### Option B — ClickHouse Cloud
 
 ```bash
-# HTTP sanity check (credentials come from .env)
-curl --user "$USER_NAME:$PASSWORD" --request POST --data-binary 'SELECT 1' "https://$HOST:8443"
+# HTTP check using exported HOST and USER_NAME. Enter the SQL password when prompted.
+curl --user "$USER_NAME" --request POST --data-binary 'SELECT 1' "https://$HOST:8443"
 
 # Python client smoke test
 ./path/to/venv/bin/python lab_clickhouse_connect.py
@@ -96,7 +99,7 @@ curl --user "$USER_NAME:$PASSWORD" --request POST --data-binary 'SELECT 1' "http
 
 ## 5. Configuration
 
-Environment variables are read from [`.env`](.env):
+Environment variables are read from a local `.env` file:
 
 | Variable                                 | Used by              | Meaning                                        |
 | ---------------------------------------- | -------------------- | ---------------------------------------------- |
@@ -132,7 +135,7 @@ top product `Tra sua` 69,210,000.
 ## 7. Learning path
 
 1. [`docs/00-orientation/`](docs/00-orientation/) → [`docs/01-getting-started/`](docs/01-getting-started/)
-2. [`docs/02-data-types/`](docs/02-data-types/) → [`docs/03-table-engines/`](docs/03-table-engines/) → [`docs/04-schema-design/`](docs/04-schema-design/) *(highest exam weight)*
+2. [`docs/02-data-types/`](docs/02-data-types/) → [`docs/03-table-engines/`](docs/03-table-engines/) → [`docs/04-schema-design/`](docs/04-schema-design/)
 3. [`docs/05-querying/`](docs/05-querying/) → [`docs/06-data-ingestion/`](docs/06-data-ingestion/)
 4. [`docs/07-data-management/`](docs/07-data-management/) → [`docs/08-internals-and-optimization/`](docs/08-internals-and-optimization/)
 5. [`docs/09-monitoring-and-operations/`](docs/09-monitoring-and-operations/) → [`docs/10-security-access-control/`](docs/10-security-access-control/)

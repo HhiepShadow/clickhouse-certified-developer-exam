@@ -1,6 +1,6 @@
 # Install & Deploy
 
-> Module: 01-getting-started | Difficulty: Beginner | Exam weight: Medium
+> Module: 01-getting-started | Difficulty: Beginner | Study priority: Medium
 
 ## 1. Concept
 

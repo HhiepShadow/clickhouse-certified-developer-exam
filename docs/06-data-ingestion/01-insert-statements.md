@@ -1,19 +1,17 @@
 # 01 — INSERT Statements
 
-> Module: 06-data-ingestion | Difficulty: Intermediate | Exam weight: High
+> Module: 06-data-ingestion | Difficulty: Intermediate | Study priority: High
 
 ## 1. Concept
 
-`INSERT` is the only way to add rows to a ClickHouse table. Unlike OLTP databases, ClickHouse is
-built for **bulk, batched** ingestion: each `INSERT` produces at least one new **part** in a MergeTree
-table, and the background merge process is what keeps part counts healthy.
+Batch inserts to limit new MergeTree parts. A flush can create several parts across partitions, and multiple asynchronous inserts can share a flush.
 
 There are four practical insert forms:
 
 1. `INSERT INTO t VALUES (...)` — literal rows (small volumes, tests, demos).
 2. `INSERT INTO t SELECT ...` — copy / transform from another table or a table function.
 3. `INSERT INTO t FORMAT <fmt>` — bulk parse of a stream in a specified input format.
-4. `INSERT INTO FUNCTION input(...)` — bind a format to the server and read via a helper.
+4. `INSERT INTO t SELECT ... FROM input(...) FORMAT ...` — bind a format to the server and read via a helper.
 
 The rules that make inserts safe and fast at scale are the **async insert** settings and the
 **deduplication** settings, plus a precise understanding of how ClickHouse treats special column
@@ -36,10 +34,17 @@ INSERT INTO don_hang FORMAT CSVWithNames
 "order_id","order_time","city","product","quantity","unit_price"
 2001,"2026-02-01 10:00:00","TP HCM","Tra sua",3,45000
 
--- 4. INSERT INTO FUNCTION input(...)
-INSERT INTO FUNCTION input('CSVWithNames')
-SELECT * FROM input('order_id UInt32, order_time DateTime, city String, product String,
-                     quantity UInt8, unit_price UInt32');
+```
+
+Run the fourth example separately with its own CSV payload.
+
+```sql
+INSERT INTO don_hang
+SELECT order_id, order_time, city, lower(product), quantity, unit_price
+FROM input('order_id UInt32, order_time DateTime, city String, product String, quantity UInt8, unit_price UInt32')
+FORMAT CSVWithNames
+order_id,order_time,city,product,quantity,unit_price
+2002,"2026-02-01 10:00:00","Ha Noi","Tra sua",1,45000
 ```
 
 Async insert settings (best for many small / streaming inserts):
@@ -178,7 +183,7 @@ be inserted into.
 **Q2.** You ingest a stream of single-row inserts and see hundreds of tiny parts. Which setting most
 directly fixes this?
 A) `insert_deduplicate`  B) `async_insert`  C) `max_threads`  D) `optimize_on_insert`
-**Answer: B.** `async_insert` batches small inserts server-side into a single part.
+**Answer: B.** `async_insert` batches small inserts server-side before flushing.
 
 **Q3.** What does `wait_for_async_insert = 0` change?
 A) Disables dedup  B) Returns immediately without waiting for the buffer flush, hiding errors

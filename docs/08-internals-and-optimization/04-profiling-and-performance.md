@@ -1,6 +1,6 @@
 # Profiling and Performance
 
-> Module: 08-internals-and-optimization | Difficulty: Advanced | Exam weight: Medium
+> Module: 08-internals-and-optimization | Difficulty: Advanced | Study priority: Medium
 
 ## 1. Concept
 
@@ -46,7 +46,7 @@ SELECT
     memory_usage, ProfileEvents['SelectedMarks'] AS marks,
     query
 FROM system.query_log
-WHERE type = 'Query' AND query_kind = 'Select'
+WHERE type = 'QueryFinish' AND query_kind = 'Select'
 ORDER BY event_time DESC
 LIMIT 5;
 ```
@@ -75,7 +75,7 @@ SELECT
     memory_usage,
     formatReadableSize(read_bytes) AS read_size
 FROM system.query_log
-WHERE type = 'Query' AND query_kind = 'Select'
+WHERE type = 'QueryFinish' AND query_kind = 'Select'
 ORDER BY read_bytes DESC
 LIMIT 10;
 ```
@@ -116,7 +116,7 @@ SELECT
     ProfileEvents['SelectedMarks']           AS marks,
     ProfileEvents['SelectedParts']           AS parts
 FROM system.query_log
-WHERE type = 'Query'
+WHERE type = 'QueryFinish'
 ORDER BY event_time DESC
 LIMIT 1;
 ```
@@ -167,7 +167,7 @@ time.sleep(8)  # give query_log time to flush
 # 3. Read back its real cost.
 rows = client.query(
     "SELECT read_rows, read_bytes, result_rows, memory_usage, query_duration_ms "
-    "FROM system.query_log WHERE log_comment = %(t)s AND type='Query' "
+    "FROM system.query_log WHERE log_comment = %(t)s AND type='QueryFinish' "
     "ORDER BY event_time DESC LIMIT 1",
     parameters={"t": tag}).result_set
 print("query_log:", rows)

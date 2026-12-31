@@ -1,8 +1,6 @@
 # Hands-On Labs — ClickHouse Certified Developer
 
-> 8 practical, end-to-end labs for the **ClickHouse Certified Developer** exam.
-> Every lab runs against the **real ClickHouse Cloud** instance already configured in this repo
-> (`https://<host>:8443`, HTTP user `default` from `.env`).
+> These eight topic labs share a scratch database. For exam practice start with the [ten Cloud labs](../cloud/README.md).
 
 ---
 
@@ -12,20 +10,20 @@ All commands are executed from the **repository root** unless stated otherwise.
 
 ```bash
 # 1. Go to the repo root
-cd /Users/mtt/Documents/devops/clickhouse
+cd "$(git rev-parse --show-toplevel)"
 
 # 2. Confirm credentials are present (HOST / USER_NAME / PASSWORD)
-cat .env
+cut -d= -f1 .env
 
-# 3. Sanity-check connectivity (HTTP interface)
-curl --user "default:<password>" --request POST --data-binary 'SELECT 1' https://<host>:8443
+# 3. With HOST and USER_NAME exported, enter the SQL password when prompted
+curl --user "$USER_NAME" --data-binary 'SELECT 1' "https://$HOST:8443"
 
 # 4. Python client sanity-check
 ./path/to/venv/bin/python lab_clickhouse_connect.py
 ```
 
 - `<host>` and `<password>` come from `.env` (`HOST`, `PASSWORD`). **Never commit real credentials.**
-- The Python client (`clickhouse_connect` 1.14.0) and `python-dotenv` are installed in `path/to/venv`.
+- Create the virtual environment using the [root instructions](../../README.md).
 - Optional extras used by some labs: `pip install pandas` (for `insert_df`), and the
   `clickhouse-client` / `clickhouse-local` binaries (documented, install-on-demand).
 
@@ -33,7 +31,7 @@ curl --user "default:<password>" --request POST --data-binary 'SELECT 1' https:/
 
 ## 2. Lab index
 
-| Lab | Goal | Exam domain | Difficulty |
+| Lab | Goal | Study topic | Difficulty |
 | --- | --- | --- | --- |
 | [01 — Setup & Connect](./01-setup-and-connect/README.md) | Verify HTTP + Python connectivity, create the `don_hang_lab` working database | Data ingestion; Operations & monitoring | Beginner |
 | [02 — Create Table & Load CSV](./02-create-table-and-load-csv/README.md) | Build a `MergeTree` `orders` table, load `don_hang.csv` (HTTP + Python), verify counts/revenue | Data modeling & types; Data ingestion | Beginner |
@@ -46,12 +44,11 @@ curl --user "default:<password>" --request POST --data-binary 'SELECT 1' https:/
 
 ---
 
-## 3. How the labs map to the exam blueprint
+## 3. Supplementary topics
 
-The ClickHouse Certified Developer exam is organised around the domains below. The labs are ordered
-so that each one exercises one or more of them:
+See the [official objective mapping](../exam/01-blueprint-and-domains.md) for exam scope.
 
-| Exam domain | Labs |
+| Study topic | Labs |
 | --- | --- |
 | 1. Data modeling & types | 02, 05 |
 | 2. Table engines | 03, 05 |
@@ -62,9 +59,7 @@ so that each one exercises one or more of them:
 | 7. Operations & monitoring | 01, 08 |
 | 8. Security & access control | (covered in `10-security-access-control`) |
 
-**Suggested order:** run 01 → 02 first (they create the shared `don_hang_lab.orders` table). Labs
-03–08 are self-contained and can be run in any order, but each assumes Lab 01 has created the
-`don_hang_lab` database.
+Run 01 then 02 once. Keep the original 2,000 rows for 04 and 06. Lab 05 works on a copy.
 
 ---
 

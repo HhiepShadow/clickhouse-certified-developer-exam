@@ -20,7 +20,7 @@ Use ClickHouse's query-introspection and data-skipping features to make a scan s
 ## 3. Environment setup
 
 ```bash
-cd /Users/mtt/Documents/devops/clickhouse
+cd "$(git rev-parse --show-toplevel)"
 export HOST=$(grep '^HOST=' .env | cut -d= -f2-)
 export PASSWORD=$(grep '^PASSWORD=' .env | cut -d= -f2-)
 ```

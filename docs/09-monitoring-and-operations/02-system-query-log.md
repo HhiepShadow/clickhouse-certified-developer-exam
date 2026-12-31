@@ -1,6 +1,6 @@
 # System Query Log
 
-> Module: 09-monitoring-and-operations | Difficulty: Intermediate | Exam weight: High
+> Module: 09-monitoring-and-operations | Difficulty: Intermediate | Study priority: High
 
 ## 1. Concept
 
@@ -9,8 +9,8 @@
 Two things to internalise:
 
 - **`type`** distinguishes the *kind of log entry*:
-  - `QueryStart` — query began (older/optional; depends on `log_queries_min_type`).
-  - `Query` — query finished **successfully** (has full stats).
+  - `QueryStart` — query began (depends on `log_queries_min_type`).
+  - `QueryFinish` — query finished **successfully** (has full stats).
   - `ExceptionBeforeStart` — failed before execution began.
   - `ExceptionWhileProcessing` — failed during execution.
 - **`query_kind`** narrows to `Select`, `Insert`, `Create`, etc.
@@ -29,6 +29,8 @@ Key metric columns for the exam:
 Logging is controlled by `log_queries` (default `1`). Visibility is delayed by `flush_interval_milliseconds` (default `7.5s`); force with `SYSTEM FLUSH LOGS`.
 
 ## 2. Syntax & Key APIs
+
+On Cloud, logs are replica-local. If permitted, replace `system.query_log` with `clusterAllReplicas('default', system.query_log)` to search across replicas. Filter by time and `is_initial_query = 1` for client requests.
 
 ```sql
 -- Ensure logging is on (session/global).
@@ -55,7 +57,7 @@ SELECT
     memory_usage,
     query
 FROM system.query_log
-WHERE type = 'Query' AND event_time > now() - INTERVAL 1 HOUR
+WHERE type = 'QueryFinish' AND event_time > now() - INTERVAL 1 HOUR
 ORDER BY event_time DESC
 LIMIT 10;
 ```
@@ -73,7 +75,7 @@ SELECT
     user,
     substring(query, 1, 120) AS query
 FROM system.query_log
-WHERE type = 'Query' AND query_kind = 'Select'
+WHERE type = 'QueryFinish' AND query_kind = 'Select'
   AND event_time > now() - INTERVAL 1 DAY
 ORDER BY query_duration_ms DESC
 LIMIT 10;
@@ -88,7 +90,7 @@ SELECT
     round(result_rows / nullIf(read_rows,0), 4) AS selectivity,
     substring(query, 1, 120) AS query
 FROM system.query_log
-WHERE type = 'Query' AND read_bytes > 0
+WHERE type = 'QueryFinish' AND read_bytes > 0
   AND event_time > now() - INTERVAL 1 DAY
 ORDER BY read_bytes DESC
 LIMIT 10;
@@ -102,7 +104,7 @@ SELECT
     query_duration_ms,
     substring(query, 1, 120) AS query
 FROM system.query_log
-WHERE type = 'Query'
+WHERE type = 'QueryFinish'
 ORDER BY memory_usage DESC
 LIMIT 10;
 ```
@@ -134,7 +136,7 @@ SELECT
     sum(read_rows)              AS total_rows,
     any(substring(query,1,100)) AS sample
 FROM system.query_log
-WHERE type = 'Query' AND event_time > now() - INTERVAL 1 DAY
+WHERE type = 'QueryFinish' AND event_time > now() - INTERVAL 1 DAY
 GROUP BY hash
 ORDER BY total_rows DESC
 LIMIT 10;
@@ -142,7 +144,7 @@ LIMIT 10;
 
 ## 4. Tips & Tricks
 
-- **Filter `type = 'Query'`** for finished successes; use the `Exception*` types for failures. Mixing them is the classic mistake.
+- **Filter `type = 'QueryFinish'`** for finished successes; use the `Exception*` types for failures. Mixing them is the classic mistake.
 - **`read_bytes` beats `read_rows`** as a cost proxy (it reflects column widths actually touched).
 - **`SYSTEM FLUSH LOGS`** before querying to eliminate flush latency when you need "just now" data.
 - **`system.query_thread_log`** gives per-thread rows for the same queries — useful for parallelism analysis.
@@ -151,11 +153,11 @@ LIMIT 10;
 
 ## 5. Common Pitfalls (Exam Traps)
 
-- **Comparing `read_rows` across a `QueryStart` and `Query` row** — only finished rows carry complete stats; `QueryStart` (if logged) may show zeros.
+- **Comparing `read_rows` across a `QueryStart` and `QueryFinish` row** — only finished rows carry complete stats; `QueryStart` (if logged) may show zeros.
 - **Assuming results are instant.** There is a flush interval; recent queries may be missing until flushed.
 - **Reading `memory_usage` as total.** It is the **peak** for that query, not cumulative.
 - **`result_rows = 0` is not an error** — a query may legitimately return nothing.
-- **Forgetting exceptions have their own `type` values** (not `type = 'Query'`).
+- **Forgetting exceptions have their own `type` values** (not `type = 'QueryFinish'`).
 - **Expecting `ProfileEvents` to be a fixed set of columns** — it is a `Map`; access by key.
 
 ## 6. Hands-on Lab
@@ -185,7 +187,7 @@ client.command("SYSTEM FLUSH LOGS")
 row = client.query(
     "SELECT query_duration_ms, read_rows, read_bytes, memory_usage, "
     "       result_rows, ProfileEvents['SelectedMarks'] AS marks "
-    "FROM system.query_log WHERE log_comment = %(t)s AND type='Query' "
+    "FROM system.query_log WHERE log_comment = %(t)s AND type='QueryFinish' "
     "ORDER BY event_time DESC LIMIT 1",
     parameters={"t": tag}).result_set
 print("This query:", row)
@@ -194,7 +196,7 @@ print("This query:", row)
 print("Slowest:")
 for r in client.query(
     "SELECT round(query_duration_ms) AS ms, substring(query,1,60) "
-    "FROM system.query_log WHERE type='Query' "
+    "FROM system.query_log WHERE type='QueryFinish' "
     "ORDER BY query_duration_ms DESC LIMIT 5").result_set:
     print("   ", r)
 ```
@@ -206,13 +208,13 @@ for r in client.query(
 > ⚠️ Original, exam-style questions — not leaked exam content.
 
 **Q1.** Which `system.query_log.type` value indicates a query that **finished successfully**?
-**Answer:** `Query`.
+**Answer:** `QueryFinish`.
 
 **Q2.** Which value marks a query that failed **during** execution?
 **Answer:** `ExceptionWhileProcessing` (`ExceptionBeforeStart` = failed before it began).
 
 **Q3.** Write the filter that yields only successful `SELECT`s.
-**Answer:** `WHERE type = 'Query' AND query_kind = 'Select'`.
+**Answer:** `WHERE type = 'QueryFinish' AND query_kind = 'Select'`.
 
 **Q4.** Which column is the best proxy for a query's I/O cost?
 **Answer:** `read_bytes` (bytes read from storage).
@@ -226,7 +228,7 @@ for r in client.query(
 **Q7.** Where do you find per-thread breakdown for a query?
 **Answer:** `system.query_thread_log`.
 
-**Q8.** `memory_usage = 0` for a `Query` row. What does it mean?
+**Q8.** `memory_usage = 0` for a `QueryFinish` row. What does it mean?
 **Answer:** The query used negligible memory (or the column was not populated for that kind); it is a **peak**, not cumulative.
 
 ## 8. References

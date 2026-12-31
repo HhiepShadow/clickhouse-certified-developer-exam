@@ -1,10 +1,6 @@
 # ClickHouse Certified Developer — Complete Study & Lab Guide
 
-> A single, self-contained knowledge base covering **every concept, tool, technique, tip & trick, hands-on lab,
-> and exam-style question** needed to pass the **ClickHouse Certified Developer** exam — and to build
-> production-grade ClickHouse systems.
-
----
+[Audit](audit.md) · [Cloud labs](cloud/README.md) · [Projects](projects/README.md) · [Hands-on mocks](exam/mocks/README.md)
 
 ## 0. Who this is for
 
@@ -16,7 +12,7 @@
 
 ## 1. Lab environment (this repo)
 
-All labs in `docs/labs/` are written to run against **your own environment**, which already exists in this repo:
+Configure your own service. The following values illustrate one setup.
 
 | Piece | Value |
 | --- | --- |
@@ -62,6 +58,8 @@ docs/
 ├── 09-monitoring-and-operations/ ← system tables, query_log, metrics, troubleshooting
 ├── 10-security-access-control/   ← users, roles, RBAC, row/column policies, quotas
 ├── 11-advanced-topics/           ← replication, sharding, Distributed, integrations
+├── cloud/                        ← ten SQL labs
+├── projects/                     ← applied projects
 ├── labs/                         ← 8 end-to-end hands-on labs (runnable)
 ├── exam/                         ← blueprint, study plan, cheatsheet, practice questions (by domain)
 └── resources/                    ← glossary, references, useful datasets
@@ -74,7 +72,7 @@ docs/
 **Track A — Fast pass for the exam** (follow in order):
 
 1. `00-orientation` → `01-getting-started` (foundations + environment)
-2. `02-data-types` → `03-table-engines` → `04-schema-design` (**highest exam weight**)
+2. `02-data-types` → `03-table-engines` → `04-schema-design`
 3. `05-querying` → `06-data-ingestion`
 4. `07-data-management` → `08-internals-and-optimization`
 5. `09-monitoring-and-operations` → `10-security-access-control`
@@ -87,34 +85,7 @@ docs/
 
 ## 4. Exam overview
 
-The **ClickHouse Certified Developer** exam validates practical, production-focused ClickHouse skills. Use the
-map below to connect exam domains to this documentation.
-
-> ⚠️ Verify the exact current format (question count, duration, passing score, delivery platform) on the official
-> **ClickHouse Academy** page before booking. Details change; the *knowledge domains* below are stable.
-
-| Exam domain | What it tests | Docs |
-| --- | --- | --- |
-| **1. Data modeling & types** | Choosing types, `Nullable`, `LowCardinality`, coercion rules, schema design | `02-data-types`, `04-schema-design` |
-| **2. Table engines** | MergeTree family semantics (Replacing/Summing/Aggregating/Collapsing), when to use which | `03-table-engines` |
-| **3. Querying & functions** | Aggregations, joins, window functions, arrays/maps, higher-order functions | `05-querying` |
-| **4. Data ingestion** | INSERT, input formats, bulk file load, streaming/Kafka, client libraries | `06-data-ingestion` |
-| **5. Storage internals & optimization** | Parts/merges, marks/granules, `ORDER BY`/`PARTITION BY`, skip indexes, projections, codecs | `04-schema-design`, `08-internals-and-optimization` |
-| **6. Data management** | Mutations, lightweight deletes, TTL, dictionaries, partition operations | `07-data-management` |
-| **7. Operations & monitoring** | `system.*` tables, `query_log`, metrics, troubleshooting | `09-monitoring-and-operations` |
-| **8. Security & access control** | Users, roles, RBAC, row/column policies, quotas | `10-security-access-control` |
-
-See [`exam/01-blueprint-and-domains.md`](exam/01-blueprint-and-domains.md) for the detailed breakdown and
-[`exam/02-study-plan.md`](exam/02-study-plan.md) for a staged study plan.
-
-### About the practice questions
-
-The questions in [`exam/practice-questions/`](exam/practice-questions/) are **original, exam-style questions**
-written against each domain — they are **not leaked or official exam content** (no such material is public or
-permitted). They are calibrated to the same topics, difficulty, and reasoning style you should expect, each with
-a full answer explanation.
-
----
+The [official exam](https://clickhouse.com/learn/certification) covers modeling, insertion, analysis, optimization, and deduplication with mutations. See the [objectives and rules](exam/01-blueprint-and-domains.md), [study plan](exam/02-study-plan.md) and [two timed SQL exams](exam/mocks/README.md). The [60 review questions](exam/practice-questions/README.md) are conceptual exercises. Study priorities reflect the repo authors’ suggestions.
 
 ## 5. Conventions used across these docs
 
@@ -122,7 +93,7 @@ a full answer explanation.
   `Concept → Syntax → Examples → Tips & Tricks → Common Pitfalls (Exam Traps) → Hands-on Lab → Practice Questions → References`.
 - SQL is runnable as-is where possible; placeholders use `<angle-brackets>`.
 - Examples prefer the repo's `don_hang` dataset and ClickHouse built-ins (`numbers()`, `system.numbers`, `generateRandom`).
-- "Exam Trap" callouts mark the exact reasoning mistakes that cost marks.
+- "Exam Trap" callouts highlight common mistakes.
 
 ---
 

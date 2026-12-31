@@ -1,6 +1,8 @@
 # SummingMergeTree — Sum Numeric Columns on Merge
 
-> Module: 03-table-engines | Difficulty: Intermediate | Exam weight: High
+> For `ccd_lab.orders`, first load the CSV with [Cloud lab 01](../../cloud/README.md). Use the same service for the examples below.
+
+> Module: 03-table-engines | Difficulty: Intermediate | Study priority: High
 
 ## 1. Concept
 
@@ -151,9 +153,7 @@ ENGINE = SummingMergeTree((qty, revenue)) ORDER BY (city, product)""")
 c.command("""INSERT INTO revenue_daily
 SELECT city, product, sum(quantity),
        sum(toUInt64(quantity) * unit_price)
-FROM file('don_hang.csv','CSVWithNames',
- 'order_id UInt32, order_time DateTime, city LowCardinality(String),
-  product LowCardinality(String), quantity UInt8, unit_price UInt32')
+FROM ccd_lab.orders
 GROUP BY city, product""")
 c.command("INSERT INTO revenue_daily VALUES ('Ha Noi','Banh mi',1,25000)")
 

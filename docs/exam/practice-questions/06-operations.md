@@ -16,14 +16,14 @@ D. `system.parts`
 **Answer:** **B. `system.processes`.** It shows queries executing right now (equivalent to
 `SHOW PROCESSLIST`), including elapsed time, memory, and the user — useful for finding long-running
 or runaway queries and killing them with `KILL QUERY`. `system.query_log` only contains
-**completed** queries (and is itself populated asynchronously).
+query events including **completed** queries (and is itself populated asynchronously).
 
 ---
 
 ### Q2. What does `system.query_log` contain, and what does `type` distinguish?
 
 A. Only errors
-B. Finished queries; `type` distinguishes `QueryStart` / `QueryFinish` / `Exception*` events
+B. Logged query events, including starts and completions. `type` distinguishes `QueryStart` / `QueryFinish` / `Exception*` events
 C. The table schema
 D. Cluster topology
 

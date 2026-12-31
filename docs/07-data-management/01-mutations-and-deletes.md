@@ -1,15 +1,10 @@
 # 01 — Mutations & Deletes
 
-> Module: 07-data-management | Difficulty: Advanced | Exam weight: High
+> Module: 07-data-management | Difficulty: Advanced | Study priority: High
 
 ## 1. Concept
 
-ClickHouse stores data in immutable **parts**. Because parts cannot be edited in place, changing or
-deleting rows requires **rewriting** the affected parts — this is a **mutation**. Mutations are
-correct but expensive: they are asynchronous, they rewrite entire parts, and they compete with normal
-merges.
-
-There are three progressively cheaper ways to remove data:
+MergeTree parts are immutable. Classic ALTER mutations rewrite affected columns or parts asynchronously by default. [Lightweight updates](https://clickhouse.com/docs/concepts/features/operations/update/overview) can store patch parts on supported tables. For frequent changes, also compare the version and cancellation strategies in [labs 09–10](../cloud/README.md).
 
 | Mechanism | Statement | Cost | Granularity |
 | --- | --- | --- | --- |
@@ -17,8 +12,7 @@ There are three progressively cheaper ways to remove data:
 | **Lightweight delete** | `DELETE FROM ... WHERE` | Low (marks rows) | Row-level |
 | **Partition op** | `DROP PARTITION` / `DETACH PARTITION` | Very low (file ops) | Partition |
 
-The exam loves the contrast: **if the condition maps to whole partitions, prefer `DROP PARTITION`** —
-it is nearly instantaneous and does not rewrite data.
+If the entire partition can be discarded, dropping it avoids a row-by-row rewrite.
 
 ## 2. Syntax & Key APIs
 
@@ -47,7 +41,7 @@ Partition operations (the cheapest option):
 ALTER TABLE don_hang DROP PARTITION '202601';        -- remove entire partition
 ALTER TABLE don_hang DETACH PARTITION '202601';      -- move aside, keep on disk
 ALTER TABLE don_hang ATTACH PARTITION '202601';      -- bring it back
-ALTER TABLE don_hang TRUNCATE;                       -- remove ALL rows, keep table
+TRUNCATE TABLE don_hang;                       -- remove ALL rows, keep table
 ```
 
 Monitor mutations:
@@ -112,10 +106,8 @@ ALTER TABLE don_hang DROP PARTITION '202601';   -- instant, no rewrite
 
 ## 5. Common Pitfalls (Exam Traps)
 
-- **Trap: "DELETE is instantaneous."** Mutations are asynchronous and rewrite parts; a large mutation
-  can take a long time and temporarily increase disk usage.
-- **Trap: confusing `DELETE FROM` with a mutation.** Lightweight delete does **not** rewrite parts; it
-  marks rows and defers cleanup. It is not the same code path as `ALTER ... DELETE`.
+- Classic ALTER mutations run asynchronously by default and can temporarily increase disk usage.
+- **Lightweight DELETE is a mutation.** It applies a row mask. Compact parts may require rewriting all columns. Check `lightweight_deletes_sync` for visibility and projection compatibility before using [DELETE](https://clickhouse.com/docs/reference/statements/delete).
 - **Trap: `DROP PARTITION` needs a partition key.** It only works if the table is partitioned and you
   can express the target as a partition value.
 - **Trap: `TRUNCATE` vs `DROP`.** `TRUNCATE` empties the table but keeps the schema; `DROP TABLE`

@@ -32,3 +32,10 @@ SELECT mon, count() AS so_bai, AVG(diem) AS diem_trung_binh
 FROM hoc.diem
 GROUP BY mon
 ORDER BY diem_trung_binh DESC;
+
+SELECT sum(number) FROM numbers(1_000_000_000);
+
+# Find max point of each student
+SELECT ten, MAX(diem) AS max_diem
+FROM hoc.diem
+GROUP BY ten;

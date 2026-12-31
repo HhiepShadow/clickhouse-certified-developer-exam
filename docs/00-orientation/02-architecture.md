@@ -1,6 +1,6 @@
 # Architecture
 
-> Module: 00-orientation | Difficulty: Intermediate | Exam weight: High
+> Module: 00-orientation | Difficulty: Intermediate | Study priority: High
 
 ## 1. Concept
 

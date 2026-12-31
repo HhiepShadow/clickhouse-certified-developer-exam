@@ -1,6 +1,6 @@
 # 04 — Backups & Partition Operations
 
-> Module: 07-data-management | Difficulty: Intermediate | Exam weight: Medium
+> Module: 07-data-management | Difficulty: Intermediate | Study priority: Medium
 
 ## 1. Concept
 

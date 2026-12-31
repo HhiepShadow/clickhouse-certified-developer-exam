@@ -1,6 +1,8 @@
 # AggregatingMergeTree — Storing AggregateFunction States
 
-> Module: 03-table-engines | Difficulty: Advanced | Exam weight: High
+> For `ccd_lab.orders`, first load the CSV with [Cloud lab 01](../../cloud/README.md). Use the same service for the examples below.
+
+> Module: 03-table-engines | Difficulty: Advanced | Study priority: High
 
 ## 1. Concept
 
@@ -124,9 +126,7 @@ Load (the MV fires per inserted block):
 
 ```sql
 INSERT INTO raw_events
-SELECT * FROM file('don_hang.csv', 'CSVWithNames',
- 'order_id UInt32, order_time DateTime, city LowCardinality(String),
-  product LowCardinality(String), quantity UInt8, unit_price UInt32');
+SELECT * FROM ccd_lab.orders;
 ```
 
 Read the results:
@@ -228,9 +228,7 @@ SELECT city, product, toStartOfHour(order_time) AS hour,
 FROM raw_events GROUP BY city, product, hour""")
 
 c.command("""INSERT INTO raw_events
-SELECT * FROM file('don_hang.csv','CSVWithNames',
- 'order_id UInt32, order_time DateTime, city LowCardinality(String),
-  product LowCardinality(String), quantity UInt8, unit_price UInt32')""")
+SELECT * FROM ccd_lab.orders""")
 
 print(c.query("""SELECT city, sum(countMerge(orders)) orders, sumMerge(revenue) revenue
 FROM hourly_stats GROUP BY city ORDER BY revenue DESC""").result_set)

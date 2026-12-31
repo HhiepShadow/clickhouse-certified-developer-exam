@@ -21,7 +21,7 @@ observe how data lands on disk:
 ## 3. Environment setup
 
 ```bash
-cd /Users/mtt/Documents/devops/clickhouse
+cd "$(git rev-parse --show-toplevel)"
 export HOST=$(grep '^HOST=' .env | cut -d= -f2-)
 export PASSWORD=$(grep '^PASSWORD=' .env | cut -d= -f2-)
 ```
@@ -75,8 +75,7 @@ curl --user "default:${PASSWORD}" \
 
 ### Step 3 — Insert in batches to manufacture multiple parts
 
-Every `INSERT` produces **at least one new part**. Three inserts (one per city) create three parts per
-partition:
+Use three batches to observe part creation. Background merges and buffering can change the number of visible parts.
 
 ```sql
 INSERT INTO don_hang_lab.orders_part SELECT * FROM don_hang_lab.orders_src WHERE city = 'Ha Noi';
@@ -179,9 +178,9 @@ Before OPTIMIZE FINAL: 202601 -> 3 parts, 202602 -> 3 parts
 After  OPTIMIZE FINAL: 202601 -> 1 part,  202602 -> 1 part
 
 Query result (correctness is unaffected by the merge):
-TP HCM  68x  74690000
-Ha Noi  6xx  72855000
-Da Nang 6xx  72595000
+TP HCM  666  74690000
+Ha Noi  667  72855000
+Da Nang 667  72595000
 ```
 
 `read_rows` after the merge is equal to or slightly lower (fewer parts → fewer boundary granules

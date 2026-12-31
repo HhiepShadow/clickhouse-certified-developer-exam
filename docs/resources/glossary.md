@@ -63,7 +63,7 @@
 
 ## H
 
-- **Hash join** — The default JOIN algorithm: builds an in-memory hash table from the right table.
+- **Hash join** — A JOIN algorithm that builds an in-memory hash table from the right table.
 - **`HAVING`** — Filters aggregation results *after* `GROUP BY`.
 
 ## I
@@ -133,7 +133,7 @@
 ## Q
 
 - **`QUOTA`** — A limit on resource usage (e.g. queries/hour, rows read) enforced per user.
-- **`query_log`** — System table recording finished queries (`QueryStart`, `QueryFinish`, exceptions) with
+- **`query_log`** — System table recording query events (`QueryStart`, `QueryFinish`, exceptions) with
   timings, rows, and bytes.
 
 ## R

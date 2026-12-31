@@ -1,6 +1,6 @@
 # 02 — TTL (Time To Live)
 
-> Module: 07-data-management | Difficulty: Advanced | Exam weight: High
+> Module: 07-data-management | Difficulty: Advanced | Study priority: High
 
 ## 1. Concept
 

@@ -1,6 +1,8 @@
 # Codecs & Compression
 
-> Module: 04-schema-design | Difficulty: Intermediate | Exam weight: Medium–High
+> For `ccd_lab.orders`, first load the CSV with [Cloud lab 01](../cloud/README.md). Use the same service for the examples below.
+
+> Module: 04-schema-design | Difficulty: Intermediate | Study priority: Medium–High
 
 ## 1. Concept
 
@@ -153,8 +155,7 @@ ENGINE = MergeTree ORDER BY (order_time);
 
 INSERT INTO don_hang_plain
 SELECT order_id, order_time, city, product, quantity, unit_price
-FROM file('don_hang.csv', 'CSVWithNames',
-          'order_id UInt32, order_time DateTime, city String, product String, quantity UInt8, unit_price UInt32');
+FROM ccd_lab.orders;
 INSERT INTO don_hang_codec SELECT * FROM don_hang_plain;
 
 -- 3. Compare per-column sizes

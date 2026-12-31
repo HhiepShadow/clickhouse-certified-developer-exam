@@ -1,6 +1,6 @@
 # OLAP vs OLTP
 
-> Module: 00-orientation | Difficulty: Beginner | Exam weight: High
+> Module: 00-orientation | Difficulty: Beginner | Study priority: High
 
 ## 1. Concept
 

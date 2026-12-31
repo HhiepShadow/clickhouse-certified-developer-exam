@@ -1,6 +1,6 @@
 # 03 — Bulk Loading Files
 
-> Module: 06-data-ingestion | Difficulty: Intermediate | Exam weight: High
+> Module: 06-data-ingestion | Difficulty: Intermediate | Study priority: High
 
 ## 1. Concept
 
@@ -10,9 +10,9 @@ canonical way to ingest historical data and the path most exam scenarios use wit
 
 The key idea that ties bulk loading to ClickHouse performance:
 
-> A MergeTree table stores data as **parts**. Each `INSERT` creates at least one part. Hundreds of
-> tiny inserts create hundreds of tiny parts, and the background merge threads can never keep up —
-> queries get slower and `system.parts` fills up.
+> Frequent tiny synchronous writes can create parts faster than background merges can consolidate them. Async inserts can combine multiple requests before a flush.
+
+For a local file and a Cloud destination, use [FROM INFILE](../cloud/01-orders.sql). A server-side `file()` cannot see your laptop. For public object storage, see the [S3 exercise](../cloud/03-s3.sql).
 
 Bulk loading is therefore about **large batches**, and there are four standard transport channels:
 `clickhouse-client`, HTTP (`curl`), the Python `clickhouse_connect` client, and `clickhouse-local`
@@ -23,7 +23,7 @@ Bulk loading is therefore about **large batches**, and there are four standard t
 **clickhouse-client (native protocol):**
 
 ```bash
-clickhouse-client --host <host> --user <user> --password <password> \
+clickhouse-client --secure --port 9440 --host "$HOST" --user "$USER_NAME" --ask-password \
   --query "INSERT INTO don_hang FORMAT CSVWithNames" < don_hang.csv
 ```
 
@@ -120,8 +120,7 @@ FROM system.parts WHERE table='don_hang' AND active;
 
 ## 5. Common Pitfalls (Exam Traps)
 
-- **Trap: "One row per insert is fine."** It is the classic anti-pattern — it creates one part per
-  row and can bring a cluster to its knees.
+- **Trap: "One row per insert is fine."** Frequent synchronous single-row inserts can overwhelm background merges.
 - **Trap: confusing CLI vs HTTP bodies.** `clickhouse-client` reads the file on **stdin**; `curl`
   sends it as the **request body** with `--data-binary` (not `--data`, which mangles newlines).
 - **Trap: port confusion.** HTTP is **8443/HTTPS** (Cloud) or **8123** (self-hosted HTTP); the native

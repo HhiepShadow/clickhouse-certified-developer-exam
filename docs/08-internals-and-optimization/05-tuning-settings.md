@@ -1,6 +1,6 @@
 # Tuning Settings
 
-> Module: 08-internals-and-optimization | Difficulty: Intermediate | Exam weight: High
+> Module: 08-internals-and-optimization | Difficulty: Intermediate | Study priority: High
 
 ## 1. Concept
 

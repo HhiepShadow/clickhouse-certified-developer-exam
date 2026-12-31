@@ -1,6 +1,6 @@
 # ClickHouse Cloud
 
-> Module: 01-getting-started | Difficulty: Beginner | Exam weight: Medium
+> Module: 01-getting-started | Difficulty: Beginner | Study priority: Medium
 
 ## 1. Concept
 
@@ -11,36 +11,29 @@ upgrades, backups, and scaling for you. You just connect and run SQL.
 Key facts to internalize:
 
 - **A service is a ClickHouse cluster.** Cloud abstracts sharding/replication behind a single
-  connection endpoint, but internally the same MergeTree/Replicated engines run.
+  connection endpoint, but Cloud uses the [SharedMergeTree family](https://clickhouse.com/docs/products/cloud/features/infrastructure/shared-merge-tree) for MergeTree tables.
 - **Connection is over HTTPS (TLS) on port `8443`.** There is no plain HTTP for Cloud endpoints.
   The native protocol with TLS uses port `9440`.
 - **The connection string / host** looks like `<service-id>.<region>.<provider>.clickhouse.cloud`
   (for example, an `*.aws.clickhouse.cloud` host in a given region).
-- **Credentials:** createdAt you get a `default` user and password; you should create dedicated
+- **Credentials:** at setup you get a `default` user and password; you should create dedicated
   users/roles for applications (see [Module 10](../10-security-access-control/README.md)).
 - **Region choice matters** for latency and data residency (e.g. `ap-southeast-1` for Southeast Asia).
 
-This repository's lab service is exactly such a Cloud service, contacted over HTTPS at
-`https://<host>:8443` with the `default` user stored in `.env`.
-
 ## 2. Syntax & Key APIs
 
-**Connect with the HTTP interface (curl), as in the repo** — see
-[`first_setup_connect.sh`](../../first_setup_connect.sh):
+Connect with the HTTP interface from a shell with HOST and USER_NAME set.
 
 ```bash
-curl --user 'default:<password>' \
-     --request POST \
-     --data-binary 'SELECT 1' \
-     https://<host>:8443
+curl --user "$USER_NAME" --data-binary "SELECT 1" "https://$HOST:8443"
 ```
 
 **Connect with `clickhouse-client` over TLS:**
 
 ```bash
 clickhouse-client \
-  --host <host> --port 9440 --secure \
-  --user default --password <password> \
+  --host "$HOST" --port 9440 --secure \
+  --user "$USER_NAME" --ask-password \
   --query "SELECT version()"
 ```
 

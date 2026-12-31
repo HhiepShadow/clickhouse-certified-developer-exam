@@ -21,23 +21,11 @@ All queries run against `don_hang_lab.orders`.
 
 ## 3. Environment setup
 
-Create and load `orders` if you did not already do it in Lab 02 (idempotent):
+Reuse [Lab 02](../02-create-table-and-load-csv/README.md). Load the CSV once into an empty table. Repeating the insert can duplicate rows. Verify 2,000 rows and 2,000 distinct IDs before continuing.
 
-```bash
-cd /Users/mtt/Documents/devops/clickhouse
-export HOST=$(grep '^HOST=' .env | cut -d= -f2-)
-export PASSWORD=$(grep '^PASSWORD=' .env | cut -d= -f2-)
-
-curl --user "default:${PASSWORD}" \
-     --data-binary 'CREATE TABLE IF NOT EXISTS don_hang_lab.orders (order_id UInt32, order_time DateTime, city LowCardinality(String), product LowCardinality(String), quantity UInt8, unit_price UInt32) ENGINE = MergeTree ORDER BY (city, order_time)' \
-     "https://${HOST}:8443"
-
-curl --user "default:${PASSWORD}" \
-     "https://${HOST}:8443/?query=INSERT%20INTO%20don_hang_lab.orders%20FORMAT%20CSVWithNames" \
-     --data-binary @don_hang.csv
+```sql
+SELECT count(), uniqExact(order_id) FROM don_hang_lab.orders;
 ```
-
-Revenue in this dataset is always `quantity * unit_price` (VND).
 
 ## 4. Step-by-step instructions
 

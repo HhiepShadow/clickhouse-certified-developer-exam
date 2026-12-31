@@ -1,6 +1,8 @@
 # CollapsingMergeTree — Row Folding with a Sign Column
 
-> Module: 03-table-engines | Difficulty: Advanced | Exam weight: High
+> For `ccd_lab.orders`, first load the CSV with [Cloud lab 01](../../cloud/README.md). Use the same service for the examples below.
+
+> Module: 03-table-engines | Difficulty: Advanced | Study priority: High
 
 ## 1. Concept
 
@@ -12,19 +14,15 @@ state. Each logical row is represented by a pair of records:
 
 The `sign` column is `Int8` and is given as the engine argument.
 
-Merge semantics: during a merge, rows with the **same `ORDER BY` key**, sorted by insertion order,
-are **folded**: a `+1` row and a `-1` row "cancel". Concretely, a merge removes matching
-`(+1, -1)` pairs (and can trim trailing `-1`s). Unpaired rows remain.
+For one sorting key in a merge, equal counts ending in a cancellation leave no rows. Equal counts ending in a state can retain the first cancellation and last state. A valid excess of one state or cancellation leaves that state or cancellation. Larger imbalances indicate bad input.
 
-Crucially — the classic exam trap — the engine **cannot always collapse everything**, because a
-merge only sees the rows present in the parts being merged. The **only** reliable way to read the
-current state is:
+Compute additive measures over valid event sequences before or after merges.
 
 ```sql
 SELECT key, sum(measure * sign) AS measure
 FROM t
 GROUP BY key
-HAVING sum(sign) > 0;      -- negative/zero means the row was deleted
+HAVING sum(sign) > 0;      -- zero cancels, negative indicates missing state or bad input
 ```
 
 This idiom works **whether or not** a merge has run. `FINAL` also collapses, but the `sign`-aware
@@ -44,11 +42,9 @@ Rules:
 
 - `sign` must be `Int8` and contain `1` or `-1`.
 - Rows are matched for collapsing **within the same sort key and same partition**.
-- **Ordering matters**: for a collapse to work, the `-1` row must be inserted **before** (or together
-  with, in the right order) the `+1` row it cancels. In practice the engine relies on the merge
-  order of parts.
+- Write the initial state (+1), then copy the old state with -1, then append the replacement (+1). Keep the sorting key and partition stable. Repeat old measure values on cancellation for signed aggregation.
 
-Read idiom (always correct):
+Read pattern for valid input
 
 ```sql
 SELECT dims, sum(measure * sign) AS measure
@@ -120,19 +116,14 @@ HAVING sum(sign) > 0;
 - Use *signed* measure types (`Int32`, `Int64`, `Float64`) so `measure * sign` is well-typed.
 - Remember the ordering rule: to replace a row, insert the `-1` (old) row **before** the `+1` (new)
   row for the same key.
-- `CollapsingMergeTree` is best for **low-frequency updates to a stream** (e.g. CDC). For heavy
-  update workloads, `ReplacingMergeTree` is often simpler.
-- Because `sign` participates in matching, include all key columns and the sign in the same sort
-  scope (same partition).
+- Use this engine for frequent updates when the producer knows the previous state. Keep `sign` out of the sorting key so opposite signs can match.
 
 ## 5. Common Pitfalls (Exam Traps)
 
 - **Collapsing is not guaranteed before a merge.** A raw `SELECT` may show both `+1` and `-1` rows.
 - **Failing to multiply by `sign`** inflates or corrupts aggregates — the #1 exam trap.
 - **Forgetting `HAVING sum(sign) > 0`** keeps logically deleted keys in the result.
-- **Wrong insertion order** (`+1` before the `-1` that cancels it, across identical keys) can leave
-  unpaired rows; the sign-aware aggregation still gives the right *answer* as long as ordering is
-  consistent, but physical collapsing may not happen.
+- An out-of-order cancellation can leave both signs after a merge.
 - **Unequal sign counts across partitions** prevent collapsing (merges are per-partition).
 - Unlike `ReplacingMergeTree`, there is **no version column** — the engine cannot order competing
   `+1` rows; use `VersionedCollapsingMergeTree` when you need deterministic ordering.
@@ -162,9 +153,7 @@ ENGINE = CollapsingMergeTree(sign) ORDER BY order_id""")
 
 c.command("""INSERT INTO orders_collapsing
 SELECT order_id, city, toInt32(quantity), unit_price, 1
-FROM file('don_hang.csv','CSVWithNames',
- 'order_id UInt32, order_time DateTime, city LowCardinality(String),
-  product LowCardinality(String), quantity UInt8, unit_price UInt32')""")
+FROM ccd_lab.orders""")
 
 # Correct order 1: cancel then re-add
 c.command("INSERT INTO orders_collapsing VALUES (1,'Ha Noi',4,25000,-1)")
@@ -192,17 +181,17 @@ the `-1` rows against their `+1` counterparts.
 **Q4.** What does `HAVING sum(sign) > 0` accomplish?
 **A.** It drops keys whose net sign is zero or negative — i.e. logically deleted rows.
 
-**Q5.** Two rows share a key: `sign = -1` and `sign = +1`, in the same partition. After a merge, what
-happens?
-**A.** They collapse (the pair is removed); zero rows for that pair remain.
+**Q5.** Two matching rows arrive in order -1 then +1. Will a merge of just that pair leave zero rows?
+
+**A.** No. Equal counts ending with a state retain both rows. The normal cancellation sequence +1 then -1 collapses.
 
 **Q6.** A `+1` row for key K is in January and the matching `-1` is in February. Will they collapse?
 **A.** No — merges never cross partitions, so they stay separate. The sign-aware query still yields
 the correct net result.
 
-**Q7.** Which engine should you choose if you need to order competing inserts deterministically by a
-sequence number?
-**A.** `VersionedCollapsingMergeTree` (it takes a `version` argument in addition to `sign`).
+**Q7.** How can a producer cancel a specific state even when its events arrive out of order?
+
+**A.** Use `VersionedCollapsingMergeTree(sign, version)` with a matching version on the cancellation. For latest-version wins without cancellation records, use `ReplacingMergeTree(version)`.
 
 ## 8. References
 

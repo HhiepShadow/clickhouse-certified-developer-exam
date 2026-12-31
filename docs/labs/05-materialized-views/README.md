@@ -18,25 +18,17 @@ Build **incremental aggregation pipelines** with materialized views:
 
 ## 3. Environment setup
 
-```bash
-cd /Users/mtt/Documents/devops/clickhouse
-export HOST=$(grep '^HOST=' .env | cut -d= -f2-)
-export PASSWORD=$(grep '^PASSWORD=' .env | cut -d= -f2-)
+Run [Lab 02](../02-create-table-and-load-csv/README.md) once. Keep its source intact. Start with fresh Lab 05 objects and stop other writes during backfill.
 
-# Recreate + load the source table (idempotent)
-curl --user "default:${PASSWORD}" \
-     --data-binary 'CREATE TABLE IF NOT EXISTS don_hang_lab.orders (order_id UInt32, order_time DateTime, city LowCardinality(String), product LowCardinality(String), quantity UInt8, unit_price UInt32) ENGINE = MergeTree ORDER BY (city, order_time)' \
-     "https://${HOST}:8443"
-
-curl --user "default:${PASSWORD}" \
-     "https://${HOST}:8443/?query=TRUNCATE%20TABLE%20don_hang_lab.orders" >/dev/null
-
-curl --user "default:${PASSWORD}" \
-     "https://${HOST}:8443/?query=INSERT%20INTO%20don_hang_lab.orders%20FORMAT%20CSVWithNames" \
-     --data-binary @don_hang.csv
+```sql
+CREATE TABLE don_hang_lab.mv_source AS don_hang_lab.orders;
+INSERT INTO don_hang_lab.mv_source SELECT * FROM don_hang_lab.orders;
+SELECT count(), uniqExact(order_id) FROM don_hang_lab.mv_source;
 ```
 
-Key fact for the exam: an MV is an **insert trigger**. When rows are inserted into the **source** table,
+Both counts should be 2,000.
+
+An incremental MV is an **insert trigger**. When rows are inserted into the **source** table,
 ClickHouse runs the MV's `SELECT` over **only the inserted block** and writes the result into the **target**.
 It is *not* a periodic refresh and does *not* see rows that existed before the MV was created.
 
@@ -70,13 +62,13 @@ SELECT
     city,
     sum(quantity * unit_price)  AS revenue,
     count()                     AS orders
-FROM don_hang_lab.orders
+FROM don_hang_lab.mv_source
 GROUP BY day, city;
 ```
 
 ### Step 3 — Backfill existing rows (MVs don't do this)
 
-Because the create-time MV saw an already-populated `orders`, backfill the target explicitly:
+Because the create-time MV saw an already-populated `mv_source`, backfill the target explicitly:
 
 ```sql
 INSERT INTO don_hang_lab.orders_daily_city
@@ -85,7 +77,7 @@ SELECT
     city,
     sum(quantity * unit_price)  AS revenue,
     count()                     AS orders
-FROM don_hang_lab.orders
+FROM don_hang_lab.mv_source
 GROUP BY day, city;
 ```
 
@@ -94,7 +86,7 @@ GROUP BY day, city;
 Insert a fresh order and watch the MV append to the target automatically:
 
 ```sql
-INSERT INTO don_hang_lab.orders
+INSERT INTO don_hang_lab.mv_source
 VALUES (90001, '2026-03-01 09:00:00', 'Ha Noi', 'Ca phe', 2, 35000);
 
 SELECT day, city, revenue, orders
@@ -145,7 +137,7 @@ SELECT
     city,
     sumState(toUInt64(quantity * unit_price))   AS revenue,   -- -> aggregate state
     countState()                                AS orders
-FROM don_hang_lab.orders
+FROM don_hang_lab.mv_source
 GROUP BY day, city;
 ```
 
@@ -158,7 +150,7 @@ SELECT
     city,
     sumState(toUInt64(quantity * unit_price))   AS revenue,
     countState()                                AS orders
-FROM don_hang_lab.orders
+FROM don_hang_lab.mv_source
 GROUP BY day, city;
 
 SELECT
@@ -178,9 +170,9 @@ LIMIT 5;
 
 ```text
 -- Step 5 (first rows)
-2026-01-01  Da Nang   1xxxxxxx  10
-2026-01-01  Ha Noi    ...
-2026-01-01  TP HCM    ...
+2026-01-01  Da Nang   1075000  11
+2026-01-01  Ha Noi    1395000  11
+2026-01-01  TP HCM    1205000  10
 
 -- Step 5 cross-check
 mv_total = 220210000        -- 220,140,000 (original) + 70,000 (step 4)
@@ -194,7 +186,7 @@ mv_total = 220210000        -- 220,140,000 (original) + 70,000 (step 4)
 ```sql
 -- 1. Source and MV target agree (within the inserted window)
 SELECT
-    (SELECT sum(quantity*unit_price) FROM don_hang_lab.orders)               AS src_total,
+    (SELECT sum(quantity*unit_price) FROM don_hang_lab.mv_source)               AS src_total,
     (SELECT sum(revenue) FROM don_hang_lab.orders_daily_city)                AS mv_total,
     (SELECT sumMerge(revenue) FROM don_hang_lab.orders_daily_city_agg)       AS agg_total;
 
@@ -209,11 +201,18 @@ WHERE database = 'don_hang_lab' AND name = 'mv_daily_city';
 
 ## 7. Cleanup
 
+Run after the optional challenges if you plan to do them.
+
 ```sql
+DROP VIEW IF EXISTS don_hang_lab.mv_avg;
+DROP VIEW IF EXISTS don_hang_lab.mv_monthly_city;
+DROP TABLE IF EXISTS don_hang_lab.avg_by_city;
+DROP TABLE IF EXISTS don_hang_lab.orders_monthly_city;
 DROP VIEW  IF EXISTS don_hang_lab.mv_daily_city;
 DROP VIEW  IF EXISTS don_hang_lab.mv_daily_city_agg;
 DROP TABLE IF EXISTS don_hang_lab.orders_daily_city;
 DROP TABLE IF EXISTS don_hang_lab.orders_daily_city_agg;
+DROP TABLE IF EXISTS don_hang_lab.mv_source;
 ```
 
 > Dropping an MV does **not** drop its target table; drop it separately (as above).
@@ -228,21 +227,25 @@ DROP TABLE IF EXISTS don_hang_lab.orders_daily_city_agg;
 ## 9. Solutions
 
 ```sql
--- 1. Average order value via aggregate states
-ALTER TABLE don_hang_lab.orders_daily_city_agg
-    ADD COLUMN avg_order AggregateFunction(avg, Float64);
-
--- recreate the MV to also publish the state:
-CREATE OR REPLACE VIEW ... (or DROP + CREATE) with:
-    avgState(toFloat64(quantity * unit_price)) AS avg_order
+-- 1. Pause writes during setup and backfill.
+CREATE TABLE don_hang_lab.avg_by_city
+(city LowCardinality(String), avg_order AggregateFunction(avg, Float64))
+ENGINE = AggregatingMergeTree ORDER BY city;
+CREATE MATERIALIZED VIEW don_hang_lab.mv_avg TO don_hang_lab.avg_by_city AS
+SELECT city, avgState(toFloat64(quantity * unit_price)) AS avg_order
+FROM don_hang_lab.mv_source GROUP BY city;
+INSERT INTO don_hang_lab.avg_by_city
+SELECT city, avgState(toFloat64(quantity * unit_price)) FROM don_hang_lab.mv_source GROUP BY city;
 
 SELECT city, avgMerge(avg_order) AS avg_order_value
-FROM don_hang_lab.orders_daily_city_agg
+FROM don_hang_lab.avg_by_city
 GROUP BY city;
 ```
 
 ```sql
 -- 2. Cascading rollup: another MV reads the daily MV's TARGET table
+CREATE TABLE don_hang_lab.orders_monthly_city (month Date, city LowCardinality(String), revenue UInt64)
+ENGINE = SummingMergeTree ORDER BY (month, city);
 CREATE MATERIALIZED VIEW don_hang_lab.mv_monthly_city
 TO don_hang_lab.orders_monthly_city
 AS

@@ -7,12 +7,11 @@
 Build a **dictionary** for fast key → value lookups and use it to enrich analytical queries:
 
 1. create a `MergeTree` lookup table `cities` (`city` → `region`, `country`),
-2. create a `DICTIONARY` over it with the **`FLAT`** layout (and see the **`HASHED`** alternative),
+2. create a `DICTIONARY` over it with the **`COMPLEX_KEY_HASHED`** layout,
 3. enrich `orders` with `dictGet` / `dictGetOrDefault`,
 4. optionally build a **CSV-sourced** dictionary.
 
-Dictionaries load key→attribute maps fully into memory and answer lookups in **O(1)**, which is much
-faster than a `JOIN` for small, slowly-changing dimension tables.
+This layout keeps the dimension in memory for fast lookups.
 
 ## 2. Prerequisites
 
@@ -21,22 +20,10 @@ faster than a `JOIN` for small, slowly-changing dimension tables.
 
 ## 3. Environment setup
 
-```bash
-cd /Users/mtt/Documents/devops/clickhouse
-export HOST=$(grep '^HOST=' .env | cut -d= -f2-)
-export PASSWORD=$(grep '^PASSWORD=' .env | cut -d= -f2-)
-```
+Reuse [Lab 02](../02-create-table-and-load-csv/README.md). Load the CSV once into an empty table. Repeating the insert can duplicate rows. Verify 2,000 rows and 2,000 distinct IDs before continuing.
 
-Ensure the source table exists (idempotent, as in Lab 02):
-
-```bash
-curl --user "default:${PASSWORD}" \
-     --data-binary 'CREATE TABLE IF NOT EXISTS don_hang_lab.orders (order_id UInt32, order_time DateTime, city LowCardinality(String), product LowCardinality(String), quantity UInt8, unit_price UInt32) ENGINE = MergeTree ORDER BY (city, order_time)' \
-     "https://${HOST}:8443"
-
-curl --user "default:${PASSWORD}" \
-     "https://${HOST}:8443/?query=INSERT%20INTO%20don_hang_lab.orders%20FORMAT%20CSVWithNames" \
-     --data-binary @don_hang.csv
+```sql
+SELECT count(), uniqExact(order_id) FROM don_hang_lab.orders;
 ```
 
 ## 4. Step-by-step instructions
@@ -59,9 +46,9 @@ INSERT INTO don_hang_lab.cities VALUES
     ('TP HCM', 'Southeast',          'Vietnam');
 ```
 
-### Step 2 — Create the dictionary (`FLAT` layout)
+### Step 2 — Create the dictionary for a String key
 
-`FLAT` requires a `UInt64` key — good for numeric ids. String keys use `HASHED` / `COMPLEX_KEY_HASHED`.
+Use a dedicated source user with SELECT on `don_hang_lab.cities`. Substitute credentials privately as described in [Cloud lab 04](../../cloud/README.md).
 
 ```sql
 CREATE DICTIONARY IF NOT EXISTS don_hang_lab.cities_dict
@@ -72,15 +59,12 @@ CREATE DICTIONARY IF NOT EXISTS don_hang_lab.cities_dict
 )
 PRIMARY KEY city
 SOURCE(CLICKHOUSE(
-    HOST '<host>'
-    PORT 9440
-    USER 'default'
-    PASSWORD '<password>'
-    SECURE 1
+    USER 'ccd_reader'
+    PASSWORD '<reader_password>'
     DB 'don_hang_lab'
     TABLE 'cities'
 ))
-LAYOUT(HASHED())          -- hashed map: String keys, O(1) lookup
+LAYOUT(COMPLEX_KEY_HASHED())          -- hashed map: String keys, O(1) lookup
 LIFETIME(MIN 0 MAX 300);  -- refresh at most every 300s, min 0 = allow immediate
 ```
 
@@ -89,13 +73,11 @@ LIFETIME(MIN 0 MAX 300);  -- refresh at most every 300s, min 0 = allow immediate
 > | Layout | Key type | Use when |
 > | --- | --- | --- |
 > | `FLAT()` | `UInt64` | dense small integer keys |
-> | `HASHED()` | any single key | string / sparse keys |
-> | `COMPLEX_KEY_HASHED()` | composite | multi-column key |
+> | `HASHED()` | simple numeric | sparse IDs |
+> | `COMPLEX_KEY_HASHED()` | complex | strings or multi-column keys |
 > | `RANGE_HASHED()` | key + date range | time-bounded attributes |
 >
-> **Cloud note:** the `CLICKHOUSE` source needs explicit credentials + the secure native port (`9440`)
-> in ClickHouse Cloud. On a self-managed server you can omit them and use
-> `SOURCE(CLICKHOUSE(DB 'don_hang_lab' TABLE 'cities'))`.
+> See the [source requirements](https://clickhouse.com/docs/reference/statements/create/dictionary/sources/overview).
 
 ### Step 3 — Inspect the loaded dictionary
 
@@ -109,7 +91,7 @@ FROM system.dictionaries
 WHERE database = 'don_hang_lab' AND name = 'cities_dict';
 ```
 
-`status` must be `LOADED` before you query it.
+A first lookup can trigger loading. Inspect `last_exception` if loading fails.
 
 ### Step 4 — Enrich queries with `dictGet`
 
@@ -166,7 +148,7 @@ CREATE DICTIONARY cities_file_dict
 )
 PRIMARY KEY city
 SOURCE(FILE(PATH '/tmp/cities.csv' FORMAT 'CSVWithNames'))
-LAYOUT(HASHED())
+LAYOUT(COMPLEX_KEY_HASHED())
 LIFETIME(MIN 0 MAX 300);
 
 SELECT dictGet('cities_file_dict', 'region', 'Da Nang') AS region;
@@ -221,7 +203,7 @@ rm -f /tmp/cities.csv /tmp/cities_dict.sql
 
 1. Add a `is_capital` attribute (`true` only for `Ha Noi`) and expose it via a second `dictGet`.
 2. Time the enrichment query against the equivalent `JOIN don_hang_lab.cities` and compare.
-3. Create a `RANGE_HASHED()` dictionary mapping `city` to a `region` valid over a date range and
+3. Create a `COMPLEX_KEY_RANGE_HASHED()` dictionary mapping `city` to a `region` valid over a date range and
    explain when range-keyed dictionaries are appropriate.
 
 ## 9. Solutions
@@ -245,6 +227,6 @@ GROUP BY o.city, c.region;
 ```
 
 ```text
-3. RANGE_HASHED(key, start, end) is for attributes that change over time
+3. COMPLEX_KEY_RANGE_HASHED with a String key is for attributes that change over time
    (e.g. a city's region history); lookups filter by the query date.
 ```

@@ -1,6 +1,6 @@
 # Module 11 — Advanced Topics
 
-> Difficulty: advanced | Exam weight: **awareness level** (you should recognize the concepts, the key DDL, and when to reach for them).
+> Difficulty: advanced | Study priority: **awareness level** (you should recognize the concepts, the key DDL, and when to reach for them).
 
 ## Overview
 

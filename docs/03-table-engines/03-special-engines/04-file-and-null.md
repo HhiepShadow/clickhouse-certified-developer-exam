@@ -1,6 +1,8 @@
 # File and Null
 
-> Module: 03-table-engines | Difficulty: Intermediate | Exam weight: Medium
+> For `ccd_lab.orders`, first load the CSV with [Cloud lab 01](../../cloud/README.md). For self-managed engines, run the load against the local server instead. Check [Cloud compatibility](https://clickhouse.com/docs/cloud/reference/cloud-compatibility) before choosing an engine.
+
+> Module: 03-table-engines | Difficulty: Intermediate | Study priority: Medium
 
 ## 1. Concept
 
@@ -68,8 +70,7 @@ GROUP BY city
 ORDER BY revenue DESC;
 ```
 
-> On ClickHouse Cloud, local file access is restricted; prefer the `file()`/`url()` table functions
-> or `s3()` for remote files. `File` is most useful in self-managed setups.
+> For ClickHouse Cloud, upload local files via the native client or use a supported remote source such as S3.
 
 ### 3.2 Null as an MV source
 
@@ -104,9 +105,7 @@ GROUP BY city;
 
 -- The INSERT is discarded from `raw_orders`, but the MV populates `city_totals`.
 INSERT INTO raw_orders
-SELECT * FROM file('don_hang.csv','CSVWithNames',
- 'order_id UInt32, order_time DateTime, city LowCardinality(String),
-  product LowCardinality(String), quantity UInt8, unit_price UInt32');
+SELECT * FROM ccd_lab.orders;
 
 SELECT * FROM city_totals ORDER BY revenue DESC;
 SELECT count() FROM raw_orders;   -- 0 — Null stores nothing

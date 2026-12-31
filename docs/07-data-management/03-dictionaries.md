@@ -1,6 +1,6 @@
 # 03 — Dictionaries
 
-> Module: 07-data-management | Difficulty: Advanced | Exam weight: High
+> Module: 07-data-management | Difficulty: Advanced | Study priority: High
 
 ## 1. Concept
 
@@ -32,7 +32,7 @@ CREATE DICTIONARY city_dim (
 )
 PRIMARY KEY city_id
 SOURCE(CLICKHOUSE(
-    host '<host>' user '<user>' password '<password>'
+    user '<reader>' password '<reader_password>'
     table 'cities' db 'default'
 ))
 LAYOUT(HASHED())
@@ -42,7 +42,7 @@ LIFETIME(MIN 300 MAX 600);
 Lookup functions:
 
 ```sql
-dictGet('city_dim', 'region', toUInt32(1))              -- key present, else default/exception
+dictGet('city_dim', 'region', toUInt32(1))              -- key present, else configured default
 dictGetOrDefault('city_dim', 'region', toUInt32(1), 'unknown')
 dictHas('city_dim', toUInt32(1))                        -- 1 / 0
 ```
@@ -84,7 +84,7 @@ CREATE DICTIONARY city_dim (
     region    String
 )
 PRIMARY KEY city_id
-SOURCE(CLICKHOUSE(host '<host>' user '<user>' password '<password>'
+SOURCE(CLICKHOUSE(user '<reader>' password '<reader_password>'
                   table 'cities' db 'default'))
 LAYOUT(FLAT())
 LIFETIME(MIN 300 MAX 600);
@@ -131,7 +131,7 @@ SYSTEM RELOAD DICTIONARY city_dim;   -- or SYSTEM RELOAD DICTIONARIES;
 ## 4. Tips & Tricks
 
 - Use `FLAT()` for small, numeric-keyed dictionaries — it is the fastest and simplest.
-- Use `dictGetOrDefault` to avoid exceptions on missing keys; use `dictGet` only when a miss is fatal.
+- Use `dictHas` to distinguish a missing key from a stored default.
 - Set `LIFETIME(MIN x MAX y)` to auto-refresh; omit it for static data.
 - A `CACHE()` layout is right when the source is remote or enormous and lookups are sparse.
 - Dictionaries can be created from files/HTTP without a table, making them good for small static
@@ -142,7 +142,7 @@ SYSTEM RELOAD DICTIONARY city_dim;   -- or SYSTEM RELOAD DICTIONARIES;
 
 - **Trap: choosing `FLAT()` for huge or string-keyed dictionaries.** `FLAT` needs a numeric key and
   fits in memory (roughly ≤ 500k elements); use `HASHED`/`COMPLEX_KEY_HASHED` otherwise.
-- **Trap: `dictGet` vs `dictGetOrDefault`.** The former can throw on a missing key; the latter is safe.
+- **Trap: `dictGet` vs `dictGetOrDefault`.** The former uses the configured default on a miss. The latter accepts an explicit fallback.
 - **Trap: the dictionary key type mismatch.** `dictGet('d','attr', key)` requires the key's type to
   match the dictionary's `PRIMARY KEY`; cast with `toUInt32(...)` etc.
 - **Trap: assuming dictionaries update instantly.** They refresh per `LIFETIME`; data can be stale.
@@ -166,7 +166,7 @@ CREATE DICTIONARY city_dim (
     city_id UInt32, city_name String, region String
 )
 PRIMARY KEY city_id
-SOURCE(CLICKHOUSE(host '<host>' user '<user>' password '<password>'
+SOURCE(CLICKHOUSE(user '<reader>' password '<reader_password>'
                   table 'cities' db 'default'))
 LAYOUT(FLAT())
 LIFETIME(MIN 300 MAX 600);

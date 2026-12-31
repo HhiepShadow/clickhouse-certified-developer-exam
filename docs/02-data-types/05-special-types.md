@@ -1,5 +1,5 @@
 # Special Types — Nullable, Nothing, Interval, AggregateFunction, Network, Geo, Domain
-> Module: 02-data-types | Difficulty: Advanced | Exam weight: High
+> Module: 02-data-types | Difficulty: Advanced | Study priority: High
 
 ## 1. Concept
 

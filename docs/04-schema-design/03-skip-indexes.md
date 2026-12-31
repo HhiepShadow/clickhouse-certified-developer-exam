@@ -1,6 +1,8 @@
 # Skip Indexes
 
-> Module: 04-schema-design | Difficulty: Advanced | Exam weight: High
+> For `ccd_lab.orders`, first load the CSV with [Cloud lab 01](../cloud/README.md). Use the same service for the examples below.
+
+> Module: 04-schema-design | Difficulty: Advanced | Study priority: High
 
 ## 1. Concept
 
@@ -156,8 +158,7 @@ ORDER BY (order_time);
 
 INSERT INTO don_hang_skip
 SELECT order_id, order_time, city, product, quantity, unit_price
-FROM file('don_hang.csv', 'CSVWithNames',
-          'order_id UInt32, order_time DateTime, city String, product String, quantity UInt8, unit_price UInt32');
+FROM ccd_lab.orders;
 
 -- 2. Compare pruning with/without the index
 EXPLAIN indexes = 1 SELECT count() FROM don_hang_skip WHERE product = 'Ca phe';

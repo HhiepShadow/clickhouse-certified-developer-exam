@@ -2,8 +2,7 @@
 
 Schema design is where ClickHouse performance is won or lost. Long before a single row is read, the
 `ORDER BY`, `PARTITION BY`, skip indexes, projections, codecs and materialized views you choose decide how much
-data the engine must touch. This module covers the six high-impact schema levers and is one of the
-**highest-weight domains** on the ClickHouse Certified Developer exam.
+data the engine must touch. This module covers the six high-impact schema levers used in the optimization labs.
 
 > Audience: engineers preparing for the ClickHouse Certified Developer exam.
 > All labs target the repo's ClickHouse Cloud environment and the [`don_hang.csv`](../../don_hang.csv) dataset.

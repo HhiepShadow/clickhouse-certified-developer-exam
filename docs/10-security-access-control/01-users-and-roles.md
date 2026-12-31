@@ -1,6 +1,6 @@
 # Users, Roles & SQL-Driven RBAC
 
-> Module: 10-security-access-control | Difficulty: intermediate | Exam weight: **high within the security domain**.
+> Module: 10-security-access-control | Difficulty: intermediate | Study priority: **high within the security domain**.
 
 ## 1. Concept
 

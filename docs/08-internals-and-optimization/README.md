@@ -1,7 +1,7 @@
 # Module 08 — Internals & Optimization
 
 > Study module for the **ClickHouse Certified Developer** exam.
-> Domain: **Storage internals & optimization** (high weight) + **Operations** (medium weight).
+> Domain: **Storage internals & optimization** + **Operations**.
 
 ## Overview
 
@@ -29,7 +29,7 @@ After this module you will be able to:
 
 ## Topics
 
-| # | File | Focus | Exam weight |
+| # | File | Focus | Study priority |
 | --- | --- | --- | --- |
 | 01 | [01-parts-and-merges.md](01-parts-and-merges.md) | Parts, merges, active/inactive parts, part sizing, `OPTIMIZE ... FINAL` | High |
 | 02 | [02-marks-and-granules.md](02-marks-and-granules.md) | `index_granularity`, granule pruning, marks, sparse index, minmax index | High |

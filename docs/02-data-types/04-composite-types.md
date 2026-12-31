@@ -1,5 +1,5 @@
 # Composite Types — Array, Tuple, Map, Nested, JSON
-> Module: 02-data-types | Difficulty: Advanced | Exam weight: High
+> Module: 02-data-types | Difficulty: Advanced | Study priority: High
 
 ## 1. Concept
 

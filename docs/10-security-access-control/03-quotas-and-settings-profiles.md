@@ -1,6 +1,6 @@
 # Quotas & Settings Profiles
 
-> Module: 10-security-access-control | Difficulty: intermediate | Exam weight: **medium within the security domain**.
+> Module: 10-security-access-control | Difficulty: intermediate | Study priority: **medium within the security domain**.
 
 ## 1. Concept
 

@@ -17,8 +17,8 @@
 | Dates/times | `Date`, `Date32`, `DateTime`, `DateTime64(P)`, `Time`, `Time64` | `DateTime('UTC')` carries a time zone |
 | Enums | `Enum8('a'=1,'b'=2)`, `Enum16(...)` | Named, ordered constants; compact storage |
 | Composite | `Array(T)`, `Map(K,V)`, `Tuple(...)`, `Nested(...)` | `Map` needs `allow_experimental_map_type` on old versions |
-| Special | `UUID`, `IPv4`, `IPv6`, `JSON`, `Object('json')`, `AggregateFunction(...)`, `SimpleAggregateFunction(...)`, `Nothing` | `AggregateFunction` stores aggregation states |
-| Wrappers | `Nullable(T)`, `LowCardinality(T)` | Semantics, not storage: see below |
+| Special | `UUID`, `IPv4`, `IPv6`, `JSON`, `AggregateFunction(...)`, `SimpleAggregateFunction(...)`, `Nothing` | `AggregateFunction` stores aggregation states |
+| Wrappers | `Nullable(T)`, `LowCardinality(T)` | Both affect physical storage |
 
 **Nullable** — adds a separate null map; slower; **cannot** be in `ORDER BY`/primary key unless
 `allow_nullable_key = 1`. Prefer a sentinel/default value for key columns.
@@ -123,7 +123,7 @@ SELECT ... FROM a
 | `ASOF` | Nearest match by ordered key |
 | `SEMI` / `ANTI` | Rows with / without a match (left side columns only) |
 
-Algorithms (`join_algorithm` setting): `hash` (default, right table in memory), `partial_merge`,
+Algorithms (`join_algorithm` setting): `hash` (in-memory build side), `partial_merge`,
 `grace_hash`, `full_sorting_merge`, `direct`, `auto`. Use `GLOBAL JOIN` with `Distributed` to
 avoid re-fetching the right table per shard.
 
@@ -164,7 +164,7 @@ GROUP BY x WITH TOTALS HAVING ...  -- filter applies to totals too
 | `system.merges` | In-progress merges |
 | `system.mutations` | Mutation status/errors |
 | `system.processes` | Currently running queries |
-| `system.query_log` | Finished queries, timings, errors |
+| `system.query_log` | QueryStart, QueryFinish, exceptions and timings |
 | `system.replicas`, `system.replication_queue` | Replication health |
 | `system.metrics`, `system.events`, `system.asynchronous_metrics` | Server counters |
 | `system.dictionaries` | Dictionary status |

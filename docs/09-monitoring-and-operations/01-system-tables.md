@@ -1,6 +1,6 @@
 # System Tables
 
-> Module: 09-monitoring-and-operations | Difficulty: Intermediate | Exam weight: High
+> Module: 09-monitoring-and-operations | Difficulty: Intermediate | Study priority: High
 
 ## 1. Concept
 

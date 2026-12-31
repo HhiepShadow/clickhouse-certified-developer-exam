@@ -1,19 +1,19 @@
 # Marks and Granules
 
-> Module: 08-internals-and-optimization | Difficulty: Intermediate | Exam weight: High
+> Module: 08-internals-and-optimization | Difficulty: Intermediate | Study priority: High
 
 ## 1. Concept
 
 Because parts are sorted by `ORDER BY`, ClickHouse can **skip** rows that cannot match a query — without reading them.
 The mechanism rests on three interlocking ideas:
 
-- **Granule** — a fixed-size group of consecutive rows inside a part. Its size is `index_granularity` (default **`8192`**).
-- **Mark** — a pointer into the compressed column file that says "the granule starting here begins at this offset". Marks live in `.mrk2` (wide parts) / `.mrk` (older) / `.cmrk` (compact parts) files, one file per column.
+- **Granule** — consecutive rows inside a part. With adaptive granularity the byte target can reduce the row count below `index_granularity` (usually 8192).
+- **Mark** — a pointer to data for a granule in a compressed stream. File layout depends on part format and version.
 - **Sparse primary index** — because parts are sorted by the primary key, ClickHouse stores **one index entry per granule** (the key value of its *first* row), not one per row. This is why the index is "sparse" and tiny enough to stay in memory.
 
 Query time, the server compares the query predicate against the sparse index, finds the *range of granules* whose `[min, max]` key span can match, and reads **only** those granules. This is **primary-key (granule) pruning** — the most important optimization in ClickHouse.
 
-An optional **minmax index** (`minmax_<column>.idx`) stores per-granule min/max for columns *not* in the primary key, enabling the same skipping for them.
+A minmax skipping index stores ranges over blocks of one or more granules, as set by `GRANULARITY`.
 
 ## 2. Syntax & Key APIs
 
@@ -78,7 +78,7 @@ Given `ORDER BY (city, order_time)`, a filter on the **leading** key column prun
 SELECT count() FROM don_hang WHERE city = 'Ha Noi';
 -- Inspect rows actually read:
 SELECT read_rows, read_bytes FROM system.query_log
-WHERE type = 'Query' AND query ILIKE '%city = ''Ha Noi''%'
+WHERE type = 'QueryFinish' AND query ILIKE '%city = ''Ha Noi''%'
 ORDER BY event_time DESC LIMIT 1;
 ```
 

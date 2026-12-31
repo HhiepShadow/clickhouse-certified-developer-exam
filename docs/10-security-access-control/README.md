@@ -1,6 +1,6 @@
 # Module 10 — Security & Access Control
 
-> Difficalty: intermediate | Exam weight: **medium** (users/roles/RBAC are commonly tested; row/column policies and quotas are awareness-to-applied).
+> Difficulty: intermediate | Study priority: **medium**.
 
 ## Overview
 

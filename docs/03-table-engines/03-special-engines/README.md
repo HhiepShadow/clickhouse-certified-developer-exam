@@ -38,7 +38,7 @@ definition) so it stays runnable on ClickHouse Cloud.
 
 ## Exam checklist
 
-- [ ] I know `Memory` loses data on restart and is limited to one part.
+- [ ] I know `Memory` loses data on restart and stores blocks in RAM.
 - [ ] I know `Buffer` is a *write* buffer and eventually flushes to a target table.
 - [ ] I know `Distributed` stores no data; it reads/writes the underlying shard tables.
 - [ ] I know `Distributed` ≠ `Replicated` (sharding vs copies of the same data).

@@ -10,7 +10,7 @@ rules** that make writes fast or slow (batching, parts, async inserts).
 
 The central mental model to carry through this module:
 
-> Every successful insert creates one or more **parts** on disk in a MergeTree table. Ingestion is a
+> A flush of new rows creates one or more **parts** on disk in a MergeTree table. Ingestion is a
 > trade-off between write amplification (too many small parts) and latency (waiting to batch).
 
 ## Learning objectives
@@ -18,7 +18,7 @@ The central mental model to carry through this module:
 After this module you can:
 
 - Write data with `INSERT INTO ... VALUES`, `INSERT ... SELECT`, `INSERT INTO ... FORMAT`, and
-  `INSERT INTO FUNCTION input()`.
+  `INSERT INTO t SELECT ... FROM input(...) FORMAT ...`.
 - Configure **async inserts** (`async_insert`, `wait_for_async_insert`) and **deduplication**
   (`insert_deduplicate`, `insert_deduplication_token`).
 - Explain **insert-time column behavior** for `DEFAULT`, `EPHEMERAL`, `ALIAS`, and `MATERIALIZED`
@@ -33,7 +33,7 @@ After this module you can:
 
 ## Topics
 
-| # | File | Focus | Exam weight |
+| # | File | Focus | Study priority |
 | --- | --- | --- | --- |
 | 1 | [01-insert-statements.md](01-insert-statements.md) | `INSERT` syntax, async inserts, dedup, column semantics | High |
 | 2 | [02-input-formats.md](02-input-formats.md) | Formats, the `FORMAT` clause, schema in format | High |

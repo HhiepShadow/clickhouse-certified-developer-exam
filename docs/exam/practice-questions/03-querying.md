@@ -88,7 +88,7 @@ column combinations.
 ### Q6. (Short answer) Explain the practical difference between `hash` and `partial_merge`
 JOIN algorithms, and when you would switch.
 
-**Answer:** The `hash` algorithm (the default) builds an in-memory hash table from the
+**Answer:** The `hash` algorithm builds an in-memory hash table from the
 right-hand table, giving fast lookups — but it requires the right table to **fit in memory**.
 If it does not, the query fails or spills poorly. `partial_merge` (and `full_sorting_merge`)
 sort both sides and merge them, using far less memory at the cost of being slower — the right

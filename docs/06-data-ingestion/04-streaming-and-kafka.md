@@ -1,6 +1,6 @@
 # 04 — Streaming & Kafka
 
-> Module: 06-data-ingestion | Difficulty: Advanced | Exam weight: Medium
+> Module: 06-data-ingestion | Difficulty: Advanced | Study priority: Medium
 
 ## 1. Concept
 

@@ -1,12 +1,12 @@
 # Parts and Merges
 
-> Module: 08-internals-and-optimization | Difficulty: Intermediate | Exam weight: High
+> Module: 08-internals-and-optimization | Difficulty: Intermediate | Study priority: High
 
 ## 1. Concept
 
 A `MergeTree` table is **not** a single file. It is a directory on disk that accumulates **data parts** over time.
 
-- Every `INSERT` (or the flush of a buffered insert) writes a **completely new immutable part**: rows sorted by `ORDER BY` (within the partition), one **column file** per column, plus metadata and index files.
+- A flush of new rows writes immutable parts. Wide parts use separate data streams and Compact parts share a file.
 - Rows are first split by **partition** (`PARTITION BY`). Each part belongs to exactly one partition.
 - A background thread pool continuously **merges** small parts into larger ones (hence "MergeTree"). Merging is a `k-way merge` of sorted streams — it never re-reads the whole table.
 - Parts are **immutable**: a merge produces a *new* part and marks the input parts **inactive**; the old parts are deleted after a delay (`old_parts_lifetime`).
@@ -99,7 +99,7 @@ SELECT name, level, rows, active FROM system.parts
 WHERE table = 'don_hang' AND active ORDER BY level;
 ```
 
-Each `INSERT` produces a part at `level = 0`. A background merge of two level-0 parts yields a level-1 part.
+Each newly inserted part starts at `level = 0`. A background merge of two level-0 parts yields a level-1 part.
 
 ### 3.2 Where a merge happens
 
@@ -141,11 +141,11 @@ ORDER BY rows DESC;
 
 ## 5. Common Pitfalls (Exam Traps)
 
-- **"Each INSERT appends rows to one file."** Wrong. Each INSERT materialises a **new part**; there is no in-place append.
+- **"Each INSERT appends rows to one file."** Wrong. A nonempty flush can produce multiple parts; there is no in-place append.
 - **`system.parts` counts inactive parts.** Filter with `active = 1` when reporting table size, otherwise numbers are inflated right after merges.
 - **Too many parts → `TOO_MANY_PARTS`.** Triggered when a partition exceeds `parts_to_throw_insert` (default `3000`). Root cause: high insert rate with tiny batches, or a bad partition key. Fixes: batch inserts, reduce partition cardinality, increase parts thresholds (last resort), use asynchronous insert settings.
 - **`OPTIMIZE ... FINAL` on a huge table blocks merges** and can be very expensive; the exam often presents it as a "but is it a good idea?" trap.
-- **`max_bytes_to_merge_at_max_space_in_pool`** (default `150 GiB`) caps the size of a single merged part. Parts above it are never merged further (`level` plateaus).
+- **`max_bytes_to_merge_at_max_space_in_pool`** (default `150 GiB`) limits normal background merge selection. Forced merges can bypass it.
 
 ## 6. Hands-on Lab
 
@@ -188,7 +188,7 @@ print(client.query(
 
 > ⚠️ These are **original, exam-style** questions, not leaked exam content.
 
-**Q1.** What does a `MergeTree` table physically create on every `INSERT`?
+**Q1.** What does a `MergeTree` table physically create when flushing a new block into one partition?
 A. New rows appended to the single `data.bin` file.
 B. A new immutable data part in the target partition.
 C. A new partition directory that replaces the old one.
@@ -209,7 +209,7 @@ D. Partition by `order_id`.
 **Answer:** `8192` rows per granule (mark).
 
 **Q5.** True/False: `OPTIMIZE TABLE ... FINAL` guarantees the table becomes a single part.
-**Answer:** **False.** It requests merges down to a single part *per partition*, but if a part exceeds `max_bytes_to_merge_at_max_space_in_pool` (default `150 GiB`) it will not be merged further.
+**Answer:** **False.** It requests merges down to a single part *per partition*, and can bypass background merge limits. See [OPTIMIZE FINAL guidance](https://clickhouse.com/resources/engineering/clickhouse-optimize-table-final).
 
 **Q6.** Which two settings decide whether a new part is stored **Wide** vs **Compact**?
 **Answer:** `min_bytes_for_wide_part` and `min_rows_for_wide_part`.

@@ -1,5 +1,5 @@
 # Type Conversions & Nullable Semantics
-> Module: 02-data-types | Difficulty: Intermediate | Exam weight: High
+> Module: 02-data-types | Difficulty: Intermediate | Study priority: High
 
 ## 1. Concept
 

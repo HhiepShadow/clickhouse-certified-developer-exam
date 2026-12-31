@@ -1,6 +1,6 @@
 # Troubleshooting
 
-> Module: 09-monitoring-and-operations | Difficulty: Advanced | Exam weight: High
+> Module: 09-monitoring-and-operations | Difficulty: Advanced | Study priority: High
 
 ## 1. Concept
 

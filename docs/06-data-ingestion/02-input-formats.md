@@ -1,6 +1,6 @@
 # 02 — Input Formats
 
-> Module: 06-data-ingestion | Difficulty: Intermediate | Exam weight: High
+> Module: 06-data-ingestion | Difficulty: Intermediate | Study priority: High
 
 ## 1. Concept
 

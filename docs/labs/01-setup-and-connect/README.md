@@ -15,7 +15,7 @@ Then create the shared workspace database `don_hang_lab`, inspect the engine wit
 
 ## 2. Prerequisites
 
-- Repo checked out at `/Users/mtt/Documents/devops/clickhouse`.
+- Shell opened in the repository.
 - `.env` present with `HOST`, `USER_NAME`, `PASSWORD`.
 - `clickhouse_connect` and `python-dotenv` installed in `path/to/venv`.
 - `curl` available on the shell (`curl --version`).
@@ -23,10 +23,10 @@ Then create the shared workspace database `don_hang_lab`, inspect the engine wit
 ## 3. Environment setup
 
 ```bash
-cd /Users/mtt/Documents/devops/clickhouse
+cd "$(git rev-parse --show-toplevel)"
 
-# Show credentials (do NOT copy the real values into shared docs)
-cat .env
+# Show variable names (do NOT copy the real values into shared docs)
+cut -d= -f1 .env
 ```
 
 Load them into shell variables for the curl examples:

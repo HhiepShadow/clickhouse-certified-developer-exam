@@ -1,6 +1,6 @@
 # First Queries
 
-> Module: 01-getting-started | Difficulty: Beginner | Exam weight: High
+> Module: 01-getting-started | Difficulty: Beginner | Study priority: High
 
 ## 1. Concept
 

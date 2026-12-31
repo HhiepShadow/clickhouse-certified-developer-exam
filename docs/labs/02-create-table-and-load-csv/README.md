@@ -22,7 +22,7 @@ Finally, verify row counts and compute total revenue.
 ## 3. Environment setup
 
 ```bash
-cd /Users/mtt/Documents/devops/clickhouse
+cd "$(git rev-parse --show-toplevel)"
 export HOST=$(grep '^HOST=' .env | cut -d= -f2-)
 export PASSWORD=$(grep '^PASSWORD=' .env | cut -d= -f2-)
 ls -l don_hang.csv

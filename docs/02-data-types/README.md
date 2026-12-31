@@ -1,6 +1,6 @@
 # Module 02 — Data Types
 
-> Exam weight: **High** (part of "Data modeling & types"). Difficulty: Beginner → Advanced.
+> Study priority: **High** (part of "Data modeling & types"). Difficulty: Beginner → Advanced.
 
 ## Overview
 

@@ -1,6 +1,8 @@
 # TinyLog, StripeLog and Log
 
-> Module: 03-table-engines | Difficulty: Beginner | Exam weight: Medium
+> For `ccd_lab.orders`, first load the CSV with [Cloud lab 01](../../cloud/README.md). For self-managed engines, run the load against the local server instead. Check [Cloud compatibility](https://clickhouse.com/docs/cloud/reference/cloud-compatibility) before choosing an engine.
+
+> Module: 03-table-engines | Difficulty: Beginner | Study priority: Medium
 
 ## 1. Concept
 
@@ -75,9 +77,7 @@ CREATE TABLE staging_orders
 ENGINE = Log;
 
 INSERT INTO staging_orders
-SELECT * FROM file('don_hang.csv', 'CSVWithNames',
- 'order_id UInt32, order_time DateTime, city LowCardinality(String),
-  product LowCardinality(String), quantity UInt8, unit_price UInt32');
+SELECT * FROM ccd_lab.orders;
 
 -- Transform into a real MergeTree table
 SELECT city, sum(quantity) FROM staging_orders GROUP BY city;
@@ -136,9 +136,7 @@ c.command("CREATE TABLE IF NOT EXISTS staging_orders "
           " product LowCardinality(String), quantity UInt8, unit_price UInt32) ENGINE = Log")
 
 c.command("""INSERT INTO staging_orders
-SELECT * FROM file('don_hang.csv','CSVWithNames',
- 'order_id UInt32, order_time DateTime, city LowCardinality(String),
-  product LowCardinality(String), quantity UInt8, unit_price UInt32')""")
+SELECT * FROM ccd_lab.orders""")
 
 c.command("INSERT INTO staging_orders VALUES (9999, now(), 'Ha Noi', 'Ca phe', 1, 35000)")
 c.command("OPTIMIZE TABLE staging_orders FINAL")   # no-op: Log never merges

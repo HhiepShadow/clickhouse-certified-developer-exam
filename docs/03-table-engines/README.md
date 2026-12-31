@@ -1,6 +1,6 @@
 # 03 — Table Engines
 
-> Module: 03-table-engines | Difficulty: Intermediate | Exam weight: High
+> Module: 03-table-engines | Difficulty: Intermediate | Study priority: High
 
 ## Overview
 
@@ -9,7 +9,7 @@ merged, deduplicated or pre-aggregated in the background, and how queries read i
 the single biggest lever on both **performance** and **correctness of results** — two tables with
 identical schemas can return completely different rows after a background merge.
 
-This module covers the **MergeTree family in depth** (the highest-weight topic on the exam), the
+This module covers the **MergeTree family in depth**, the
 **Log family**, **special-purpose engines**, and **integration engines**, and ends with a
 **decision guide** that maps workloads to engines.
 

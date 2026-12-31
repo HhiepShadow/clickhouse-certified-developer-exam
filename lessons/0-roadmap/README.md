@@ -3,7 +3,7 @@
 
 Dec 29, 2026 · **@Hiep Hoang**
 
-Người mới bắt đầu cần khoảng 16 tuần, mỗi ngày 1 giờ, để đi từ con số 0 đến vận hành được ClickHouse. Phần thi chứng chỉ đặt ở tuần 10–11 vì kỳ thi chỉ cần kiến thức của phần 01 đến 05.
+Người mới bắt đầu cần khoảng 16 tuần, mỗi ngày 1 giờ, để đi từ con số 0 đến vận hành được ClickHouse. Phần thi chứng chỉ đặt ở tuần 10–11 để luyện [năm nhóm kỹ năng](../../docs/exam/01-blueprint-and-domains.md).
 
 ## Lộ trình
 
@@ -15,14 +15,14 @@ Hình thoi là điều kiện để sang giai đoạn sau. Nếu mục tiêu ch�
 
 | Phần                                                                                   | Nội dung                                             | Làm được sau khi học                                |
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------- |
-| [01 - Nền tảng và setup](https://claude.ai/artifact/DfuzrG3Sr41gcpbE1WhT34)           | Linux, Docker, SQL, dựng lab                         | Chạy ClickHouse trên máy cá nhân                    |
-| [02 - Kiến trúc và mô hình hóa](https://claude.ai/artifact/6J3JVh7vDMHN2fGf8qp4o9) | MergeTree, khóa, kiểu dữ liệu, engine, dictionary | Thiết kế bảng đúng và chứng minh bằng`EXPLAIN` |
-| [03 - Nạp dữ liệu và truy vấn](https://claude.ai/artifact/3FuSnfeLvrY1uHGVLp5rmj)   | CSV, Parquet, S3, Kafka, JOIN, window, funnel         | Nạp một file lạ và phân tích nó                   |
-| [04 - Tối ưu hiệu năng](https://claude.ai/artifact/P8J24WLHi1RE3HFEFpHDcR)           | Materialized view, projection, index                  | Tìm và sửa truy vấn chậm                            |
-| [05 - Cập nhật và vòng đời](https://claude.ai/artifact/MkVypNZZAG9GAjwHxYJYbx)     | Upsert, xóa, mutation, TTL                           | Chọn đúng cách sửa dữ liệu                        |
-| [06 - Cluster](https://claude.ai/artifact/F99XydKWjY2uRqjKbLDRpt)                        | Shard, replica, Keeper                                | Dựng cụm 4 node và thử sự cố                       |
-| [07 - Vận hành và bảo mật](https://claude.ai/artifact/SZ1qGCCFiZn3YrFZwLvr2t)       | Giám sát, backup, RBAC, CI/CD                       | Đưa hệ thống lên production                         |
-| [08 - Luyện thi](https://claude.ai/artifact/MPyEgPiUFA5cJgzoMZu5Hj)                     | Quy định thi, đề thử, đáp án                  | Sẵn sàng thi Certified Developer                       |
+| [01 - Nền tảng và setup](../1-fundamentals_env_setup/README.md)           | Linux, Docker, SQL, dựng lab                         | Chạy ClickHouse trên máy cá nhân                    |
+| [02 - Kiến trúc và mô hình hóa](../2-architecture_data_models/README.md) | MergeTree, khóa, kiểu dữ liệu, engine, dictionary | Thiết kế bảng đúng và chứng minh bằng `EXPLAIN` |
+| [03 - Nạp dữ liệu và truy vấn](../../docs/06-data-ingestion/README.md)   | CSV, Parquet, S3, Kafka, JOIN, window, funnel         | Nạp một file lạ và phân tích nó                   |
+| [04 - Tối ưu hiệu năng](../../docs/08-internals-and-optimization/README.md)           | Materialized view, projection, index                  | Tìm và sửa truy vấn chậm                            |
+| [05 - Cập nhật và vòng đời](../../docs/07-data-management/README.md)     | Upsert, xóa, mutation, TTL                           | Chọn đúng cách sửa dữ liệu                        |
+| [06 - Cluster](../../docs/11-advanced-topics/README.md)                        | Shard, replica, Keeper                                | Dựng cụm 4 node và thử sự cố                       |
+| [07 - Vận hành và bảo mật](../../docs/09-monitoring-and-operations/README.md)       | Giám sát, backup, RBAC, CI/CD                       | Đưa hệ thống lên production                         |
+| [08 - Luyện thi](../../docs/exam/README.md)                     | Quy định thi, đề thử, đáp án                  | Sẵn sàng thi Certified Developer                       |
 
 Mỗi phần có lý thuyết, lệnh mẫu và bài lab kèm kết quả để đối chiếu. Hãy học theo thứ tự, vì lab phần sau dùng lại bảng của phần trước.
 
@@ -30,9 +30,9 @@ Mỗi phần có lý thuyết, lệnh mẫu và bài lab kèm kết quả để 
 
 Ba tài liệu này dùng tài khoản ClickHouse Cloud, không cần tài khoản AWS. Học được song song từ tuần 3.
 
-* [09 - Khái niệm và console](https://claude.ai/artifact/CVrvbWZ9burW3CqQYCGoQm)
-* [10 - Mười bài lab trên Cloud](https://claude.ai/artifact/3PjDzcf22nyMFCpcdyz8BE)
-* [11 - Chi phí, bảo mật, vận hành](https://claude.ai/artifact/XcPZtX3HZonLCzsdWBHqHv)
+* [09 - Khái niệm và console](../../docs/01-getting-started/02-clickhouse-cloud.md)
+* [10 - Mười bài lab trên Cloud](../../docs/cloud/README.md)
+* [11 - Hai project và đồ án cuối](../../docs/projects/README.md)
 
 ## Lịch học 16 tuần
 
@@ -45,8 +45,8 @@ Ba tài liệu này dùng tài khoản ClickHouse Cloud, không cần tài kho�
 * ☐ Tuần 7: `EXPLAIN`, `query_log`, projection, skipping index
 * ☐ Tuần 8: materialized view (lab 04)
 * ☐ Tuần 9: Replacing, Collapsing, mutation, TTL (lab 05)
-* ☐ Tuần 10: đề thi thử lần 1, ôn lại phần sai
-* ☐ Tuần 11: đề thi thử lần 2, thi thật
+* ☐ Tuần 10: [đề thi thử A](../../docs/exam/mocks/a.md), ôn lại phần sai
+* ☐ Tuần 11: [đề thi thử B](../../docs/exam/mocks/b.md), thi thật
 * ☐ Tuần 12: lý thuyết replication và sharding
 * ☐ Tuần 13: dựng cụm, thử sự cố (lab 06)
 * ☐ Tuần 14: giám sát và cảnh báo

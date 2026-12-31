@@ -1,5 +1,5 @@
 # Numeric Types — Integers, Floats, Decimals, Bool
-> Module: 02-data-types | Difficulty: Beginner | Exam weight: High
+> Module: 02-data-types | Difficulty: Beginner | Study priority: High
 
 ## 1. Concept
 

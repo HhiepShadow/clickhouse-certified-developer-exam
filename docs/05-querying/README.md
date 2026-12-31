@@ -1,6 +1,6 @@
 # Module 05 — Querying
 
-Querying is the other **high-weight domain** of the ClickHouse Certified Developer exam. This module covers the
+Querying is central to the analyzing data objectives. This module covers the
 full analytical SQL surface — `SELECT`, aggregations, joins, window functions, arrays/maps/tuples, higher-order
 functions, date/time functions, CTEs/subqueries — and closes with **query optimization**, which ties everything
 back to the storage design in [Module 04](../04-schema-design/README.md).
